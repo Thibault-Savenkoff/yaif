@@ -1,6 +1,6 @@
 ## Current state
 
-_Updated 2026-11-12._
+_Updated 2026-12-10._
 
 ### NOVA is now YAIF (2026-09-24)
 **Renamed NOVA -> YAIF ("Yet Another Image Format", user's pick for its self-deprecation).** Every
@@ -251,6 +251,26 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
 - **Install scripts translated (2026-11-27, `bcdcd44`, `b73f324`, `ec828e1`, pushed; beta.18 PREPARED, tag not pushed yet)**: same 18 languages. `i18n/sh/<lang>.tsv` (English key, 150 messages; 17 languages by Haiku sub-agents, unreviewed) -> `python3 i18n/gensh.py` regenerates the block between markers in `install.sh`, `i18n/sh/lib.sh` (sourced by `build.sh`) and two blocks in `install.ps1` (main + the embedded uninstaller); `--check` runs in `test/unit.sh`. Shell: `t "English %1" value` (awk lookup; helpers `step/info/ok/warn/die/ask` take the format + values; UTF-8 locale required else English); PowerShell: `T 'English %1' value` (`YAIF_LANG` else `Get-UICulture`; switch needs `break` per clause: zh_TW matched two). `install.bat` now only runs `install.ps1 -Ask` (M/A asked in the language); `win/dist.sh` prepends a UTF-8 BOM to the zip's copy (5.1 reads BOM-less as ANSI). install.sh tests green (they run with `env -i`, so English); install.ps1 only parsed/tested with pwsh here, NEVER run on real Windows; Windows console glyphs for ja/ko/zh/hi untested. Next: user pushes the beta.18 tag after CI, Windows check of `install.bat`/`install.ps1`, then v2 -> main only on "fusionne".
 - **Nautilus thumbnails FIXED (2026-11-27, confirmed on the Fedora VM: thumbnails show; fix in install.sh, NOT in a release yet -> beta.19)**. Cause: Nautilus/gnome-desktop runs `glycin-thumbnailer` in a bwrap sandbox that sees only /usr (+ the one input file bound as `/tmp/gnome-desktop-file-to-thumbnail.yaif`); the type image/x-yaif was only in the user MIME db (~/.local/share/mime), so glycin said "Unknown image format: application/octet-stream" and never started `glycin-yaif`. Fix: the glycin step also installs `plugins/mime/yaif.xml` into `/usr/share/mime/packages` (root, manifest-recorded) and runs `update-mime-database`; uninstall refreshes it too. How it was found (reusable): `rm -rf ~/.cache/thumbnails/fail` before EVERY try (Nautilus does not retry failures), `G_MESSAGES_DEBUG=all timeout 15 nautilus DIR > log`, grep `About to launch script`, replay that bwrap line by hand without `--seccomp`. Ruled out on the way: two thumbnailers for the type, loader location. Stale: an old NOVA `glycin-nova` loader conf and `nova.thumbnailer` still sit in /usr/share on the VM (old root-owned installs; harmless). gdk-pixbuf's thumbnailer is skipped there (no gdk-pixbuf-thumbnailer in PATH).
 - **beta.18 PUBLISHED 2026-11-27** (tag on `3d0f161`, run `45983632817`, 7 jobs + publish green, 7 assets, pre-release; notes `release/NOTES-v2.0.0-beta.18.md`): install scripts in 18 languages, Nautilus thumbnails fix (`3a8518e` in it). To test: Windows `install.bat`/`install.ps1` in French, a `curl | bash` on the Fedora VM and Mac in French (the Nautilus fix from the release archive), then wasm rebuild, v2 -> main only on "fusionne".
+- **Pre-v2.0.0 verification pass (2026-12-10, user: v2 -> main LAST, "il faut vérifier que tout est parfait")**:
+  review list closed (only bug left: libheif error text read after free, `90fb50e`); wasm rebuilt (`?v=20`);
+  GitHub security on (private vuln reporting, dependency graph, Dependabot alerts; CodeQL/version updates
+  AFTER the merge: they target `main`). Full local suite green (21 scripts) once these were fixed:
+  (1) **JPEG output** rounded Y/Cb/Cr only after the DCT: flat areas 1-2 levels off (blue 241 -> 243),
+  screenshot q 90 43.7 vs libjpeg 45.4 dB -> fixed `1efca62` (now = libjpeg). (2) **Lossless HEIC with
+  kvazaar** (Debian default, Windows build) was broken: identity matrix + forced 4:2:0 = 26 dB wrong
+  colours. kvazaar has no 4:4:4 at all (P400/P420 only). **User chose x265 ("go")**: x265 4.2 now in
+  libyaif-heif (`002996f`), used by name for lossless only; gain maps stay on kvazaar (x265 3x slower for
+  the same PSNR at equal size, measured). libyaif-heif also writes plain HEIC when there is no system
+  libheif. Last resort (no libyaif-heif + 4:2:0-only encoder): lossy q 90. **Licence: x265 GPL 2+ with
+  libheif LGPL 3 => Windows package GPL 3 as a whole** (README, zip README.txt, `win/GPL-3.txt`,
+  LICENSE-x265.txt); yaif's code stays MIT. Verified: lossless 4:4:4 read back pixel-exact by libde265;
+  user's iPhone Photos and Windows Photos both show it. CI checks hvcC chroma_format_idc 3. (3) stale
+  tests: check.sh (encode to non-.yaif), hdr.sh (looked for "(lossy" in Done), build.sh (deleted ./yaif),
+  a stray ignored `test/corpus/photo_like.yaif` broke 3 scripts. Test stand-ins here: `~/photos-yaif`
+  (copies of the user's IMG_2229D.HEIC + IMG_2137.CR3), `test/photos/screenshot.png` (decoded sample);
+  LibRaw rebuilt into `/var/tmp/yaif-work/lr` (LD_LIBRARY_PATH/LIBRARY_PATH for raw.sh); Ultra HDR checks
+  need ImageMagick+UHDR (absent: SKIP). Trap: editing a `sh` script while it runs breaks it (dash reads
+  as it goes). **To redo before v2.0.0**: `docs/samples/screenshot.yaif` still shows the old "Make a .nova" page.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
