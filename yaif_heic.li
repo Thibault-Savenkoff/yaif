@@ -345,6 +345,8 @@ static int nh_open_enc(void) {
 /* rgba (4 bytes per pixel; np 3: alpha dropped) -> name. av1: AVIF (else HEIC). 1 on success, else 0 with nh_msg.
    pq: HDR instead, 16-bit big-endian RGB coded PQ (rgba unused), written 10 bits with nclx
    (primaries prim, transfer 16) and no ICC. */
+static int ng_plain(const char *, const unsigned char *, int, int, int, int, int, const unsigned char *, long,
+                    const unsigned char *, long, const unsigned char *, long);   /* below, with libyaif-heif */
 static int nh_export(const char *name, const unsigned char *rgba, int w, int h, int np, int av1, int lossless, int q,
                      const unsigned char *exif, long en, const unsigned char *icc, long icn, const unsigned char *xmp, long xn,
                      const unsigned char *pq, int prim) {
@@ -353,16 +355,26 @@ static int nh_export(const char *name, const unsigned char *rgba, int w, int h, 
   unsigned char *d;
   int stride, y, ok = 0;
   struct nh_err e;
+  /* No system libheif (a Mac without Homebrew's): libyaif-heif writes a plain HEIC too. */
+  if (!av1 && !pq && !nh_open_enc()) {
+    int r = ng_plain(name, rgba, w, h, np, lossless, q, exif, en, icc, icn, xmp, xn);
+    if (r >= 0) return r;
+  }
   if (!nh_open_enc()) return 0;
   ctx = nh_context_alloc();
   e = nh_get_encoder_e(ctx, av1 ? 4 : 1, &enc);
   if (e.code) { nh_msg = av1 ? "libheif has no AVIF encoder" : "libheif has no HEIC encoder"; goto end; }
-  if (lossless) {
-    nh_set_lossless(enc, 1);
-    nh_set_param(enc, "chroma", "444");
-  } else {
-    nh_set_quality(enc, q);
+  /* Lossless needs 4:4:4: an encoder without it (kvazaar: Debian's default, and the Windows build's
+     libheif) would subsample the R/G/B planes stored as-is (26 dB, wrong colours). Then x265 in
+     libyaif-heif; without it, quality 90. */
+  if (lossless && nh_set_param(enc, "chroma", "444").code) {
+    int r = av1 ? -1 : ng_plain(name, rgba, w, h, np, 1, q, exif, en, icc, icn, xmp, xn);
+    if (r >= 0) { ok = r; goto end; }
+    lossless = 0;
+    q = 90;
   }
+  if (lossless) nh_set_lossless(enc, 1);
+  else nh_set_quality(enc, q);
   if (pq) np = 3;
   /* chroma: interleaved RGB (10), RGBA (11), RRGGBB little-endian (14) */
   e = nh_image_create(w, h, 1, pq ? 14 : np == 4 ? 11 : 10, &img);
@@ -482,6 +494,9 @@ static struct nh_err (*ng_add_xmp)(void *, const void *, const void *, int);
 static struct nh_err (*ng_write)(void *, const char *);
 static struct nh_err (*ng_encode_gm)(void *, const void *, void *, const void *, const void *, const unsigned char *,
                                      int, const void *, void **);
+static int (*ng_descriptors)(int, const char *, const void **, int);
+static struct nh_err (*ng_get_encoder_by)(void *, const void *, void **);
+static struct nh_err (*ng_set_lossless)(void *, int);
 
 static int ng_open(void) {
   static int done;
@@ -526,9 +541,73 @@ static int ng_open(void) {
   NG(ng_handle_release, "heif_image_handle_release") NG(ng_add_exif, "heif_context_add_exif_metadata")
   NG(ng_add_xmp, "heif_context_add_XMP_metadata") NG(ng_write, "heif_context_write_to_file")
   NG(ng_encode_gm, "heif_context_encode_gain_map_image")
+  NG(ng_descriptors, "heif_get_encoder_descriptors") NG(ng_get_encoder_by, "heif_context_get_encoder")
+  NG(ng_set_lossless, "heif_encoder_set_lossless")
 #undef NG
   done = 1;
   return 1;
+}
+
+/* The HEVC encoder called id ("kvazaar", "x265"): libheif's own pick would be x265 for everything. */
+static struct nh_err ng_encoder(void *ctx, const char *id, void **enc) {
+  const void *d;
+  struct nh_err e = {1, 0, "libyaif-heif: no such HEVC encoder"};
+  if (ng_descriptors(1, id, &d, 1) != 1) return e;
+  return ng_get_encoder_by(ctx, d, enc);
+}
+
+/* Plain HEIC of rgba (np 3: alpha dropped) through libyaif-heif, when the system's libheif is missing
+   or its HEVC encoder has no 4:4:4 (kvazaar). Lossless: x265, 4:4:4, RGB kept as-is (identity matrix);
+   else kvazaar at quality q. As ng_export: 1, 0 with nh_msg, -1 without libyaif-heif. */
+static int ng_plain(const char *name, const unsigned char *rgba, int w, int h, int np, int lossless, int q,
+                    const unsigned char *exif, long en, const unsigned char *icc, long icn, const unsigned char *xmp, long xn) {
+  void *ctx = 0, *enc = 0, *img = 0, *hdl = 0, *nclx = 0;
+  struct nh_opts *opt = 0;
+  unsigned char *d;
+  int stride, y, x, ok = 0;
+  struct nh_err e;
+  if (!ng_open()) return -1;
+  ctx = ng_ctx_alloc();
+  e = ng_encoder(ctx, lossless ? "x265" : "kvazaar", &enc);
+  if (!e.code) e = lossless ? ng_set_lossless(enc, 1) : ng_set_quality(enc, q);
+  if (!e.code && lossless) e = ng_set_param(enc, "chroma", "444");
+  if (!e.code) e = ng_img_create(w, h, 1, np == 4 ? 11 : 10, &img);   /* RGB: interleaved RGBA / RGB */
+  if (!e.code) e = ng_add_plane(img, 10, w, h, 8);
+  if (e.code) goto fail;
+  d = ng_plane(img, 10, &stride);
+  for (y = 0; y < h; y++) {
+    const unsigned char *s = rgba + (long)y * w * 4;
+    unsigned char *o = d + (long)y * stride;
+    if (np == 4) memcpy(o, s, (size_t)w * 4);
+    else for (x = 0; x < w; x++) memcpy(o + x * 3, s + x * 4, 3);
+  }
+  if (lossless) {
+    nclx = ng_nclx_alloc();
+    ng_nclx_matrix(nclx, 0);
+    ng_set_nclx(img, nclx);
+    /* The nclx box (identity matrix) is only written when passed in the options, as in nh_export. */
+    if ((opt = ng_opts_alloc()) && opt->version >= 4) { opt->nclx = nclx; opt->no_nclx = 0; opt->two_colr = 1; }
+  }
+  if (icn) ng_set_icc(img, "prof", icc, icn);
+  if ((e = ng_encode(ctx, img, enc, opt, &hdl)).code) goto fail;
+  if (en) ng_add_exif(ctx, hdl, exif, en);
+  if (xn) ng_add_xmp(ctx, hdl, xmp, xn);
+#ifdef _WIN32
+  if (yaif_replica()) name = "NUL";   /* libheif writes the file itself: see yaif_fopen in win/yaif_win.h */
+#endif
+  if ((e = ng_write(ctx, name)).code) goto fail;
+  ok = 1;
+  goto end;
+fail:
+  nh_fail(e.message);
+end:
+  if (opt) ng_opts_free(opt);
+  if (nclx) ng_nclx_free(nclx);
+  if (hdl) ng_handle_release(hdl);
+  if (img) ng_img_release(img);
+  if (enc) ng_enc_release(enc);
+  if (ctx) ng_ctx_free(ctx);
+  return ok;
 }
 
 /* rgba (w x h, SDR, alpha ignored) + gain map rgba (gw x gh) + ISO 21496-1 metadata iso[0, isn) (the
@@ -547,7 +626,7 @@ static int ng_export(const char *name, const unsigned char *rgba, int w, int h, 
   if (!ng_open()) return -1;
   if (isn < 2) { nh_msg = "gain map metadata too short"; return 0; }
   ctx = ng_ctx_alloc();
-  e = ng_get_encoder(ctx, 1, &enc);
+  e = ng_encoder(ctx, "kvazaar", &enc);
   if (!e.code) e = ng_set_quality(enc, q);
   if (!e.code) e = ng_img_create(w, h, 1, 10, &img);   /* RGB, interleaved RGB */
   if (!e.code) e = ng_add_plane(img, 10, w, h, 8);

@@ -49,6 +49,8 @@ cp $M/share/licenses/libde265/COPYING $D/LICENSE-libde265.txt
 cat $M/share/licenses/libaom/{LICENSE,PATENTS} > $D/LICENSE-libaom.txt
 cp $M/share/licenses/libavif/LICENSE $D/LICENSE-libavif.txt
 cp $M/share/licenses/kvazaar/LICENSE $D/LICENSE-kvazaar.txt
+cp $M/share/licenses/x265/COPYING $D/LICENSE-x265.txt
+cp win/GPL-3.txt $D/LICENSE-GPL-3.txt   # the package as a whole (x265 GPL 2+ with libheif LGPL 3)
 sed -n '1,/madler/p' $M/include/zlib.h > $D/LICENSE-zlib.txt
 cp LICENSE $D/LICENSE-yaif.txt
 cat > $D/README.txt <<'EOF'
@@ -71,15 +73,18 @@ zlib1.dll (zlib) and libwebp-7.dll, libsharpyuv-0.dll (libwebp) write PNG and We
 all next to yaif.exe. Their licenses: LICENSE-zlib.txt, LICENSE-libwebp.txt, LICENSE-libraw.txt.
 
 HEIC and AVIF work, reading and writing. Those DLLs are built unmodified from:
-  https://github.com/strukturag/libheif    v1.23.4    LGPL    LICENSE-libheif.txt
+  https://github.com/strukturag/libheif    v1.23.7    LGPL    LICENSE-libheif.txt
   https://github.com/strukturag/libde265   v1.1.3     LGPL    LICENSE-libde265.txt
-  https://aomedia.googlesource.com/aom     v3.13.1    BSD     LICENSE-libaom.txt
-  https://github.com/AOMediaCodec/libavif  v1.3.0     BSD     LICENSE-libavif.txt
+  https://aomedia.googlesource.com/aom     v3.15.3    BSD     LICENSE-libaom.txt
+  https://github.com/AOMediaCodec/libavif  v1.4.2     BSD     LICENSE-libavif.txt
   https://github.com/ultravideo/kvazaar    v2.3.2     BSD     LICENSE-kvazaar.txt
 Replacing one with your own build of the same version is all that is needed to relink.
-libyaif-heif.dll is libheif v1.23.4 with a change of its own: its gain-map pull request (#1503),
-which no libheif release has yet, and kvazaar built in. yaif uses it only to write a .heic that keeps
-a photo's HDR. The change and the build recipe: libheif-gainmap/ in yaif's source,
+libyaif-heif.dll is libheif v1.23.7 with a change of its own: its gain-map pull request (#1503),
+which no libheif release has yet, with kvazaar and x265 v4.2 built in
+(https://bitbucket.org/multicoreware/x265_git, GPL 2 or later, LICENSE-x265.txt). yaif uses it to write a
+.heic that keeps a photo's HDR, and a lossless .heic. Because of x265, this package as a whole is
+distributed under the GPL 3 (x265 with libheif's LGPL 3; LICENSE-GPL-3.txt); yaif's own code stays MIT (LICENSE-yaif.txt). The change, the build
+recipe and every source: libheif-gainmap/ in yaif's source,
 https://github.com/Thibault-Savenkoff/yaif/tree/v2/libheif-gainmap
 
 4. Tab completion, PowerShell only (cmd.exe has no such hook for a third-party program). Run once:

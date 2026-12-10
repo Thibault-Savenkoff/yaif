@@ -1,8 +1,8 @@
 #!/bin/bash
 # Cross-compiles, for Windows, the image libraries Fedora has no mingw64 package for.
 #
-# HEIC: libheif reads it with libde265 and writes it with kvazaar (BSD), not x265, which is GPL
-# inside an otherwise MIT package. AVIF: one library covers all of it -- libheif needs aom to read
+# HEIC: libheif reads it with libde265 and writes it with kvazaar (BSD). x265 (GPL 2 or later) is only in
+# libyaif-heif, for lossless HEIC (kvazaar has no 4:4:4): it makes the Windows package GPL 3 as a whole. AVIF: one library covers all of it -- libheif needs aom to read
 # and to write .avif, and libavif needs the same aom for the HDR gain map (yaif_heic.li loads
 # libavif for that path only).
 #
@@ -44,7 +44,7 @@ build() {
   sync
 }
 
-# Licences: everything here is LGPL or BSD, and the zip ships the text (win/dist.sh reads it back
+# Licences: LGPL or BSD, but x265 (GPL) in libyaif-heif; the zip ships every text (win/dist.sh reads it back
 # from the sysroot). The README.txt it writes names the versions and upstream URLs, which is what
 # relinking one of these needs.
 license() {   # license <name> <file>...
@@ -125,6 +125,7 @@ yaifheif="yaifheif-$(cat "$(dirname "$0")/../libheif-gainmap/build.sh" "$(dirnam
 if ! built "$yaifheif"; then
   mkdir -p "$stage$M/bin"
   CMAKE=mingw64-cmake sh "$(dirname "$0")/../libheif-gainmap/build.sh" "$work/yaifheif" "$stage$M/bin/libyaif-heif.dll"
+  license x265 "$work"/yaifheif/x265_*/COPYING
   sync
   mark "$yaifheif"
 fi

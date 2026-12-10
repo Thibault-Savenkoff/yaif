@@ -123,12 +123,16 @@ jobs:
       # On the Intel Mac for releases only: it takes 5 of that job's 6 minutes, and Windows waits
       # for every build. Still run before a release because it is the only build of kvazaar's x86
       # assembly by Apple's clang.
-      - name: Install from the archive, write a HEIC with its gain map
+      - name: Install from the archive, write a HEIC with its gain map and a lossless one
         if: matrix.runner != 'macos-15-intel' || startsWith(github.ref, 'refs/tags/')
         run: |
           ./install.sh --from dist/yaif-*.tar.gz --prefix "$RUNNER_TEMP/p" -y --no-plugins
           "$RUNNER_TEMP/p/bin/yaif" decode docs/samples/photo.yaif "$RUNNER_TEMP/hdr.heic"
           grep -q tmap "$RUNNER_TEMP/hdr.heic" || { echo "::error::no gain map (tmap) in the HEIC" >&2; exit 1; }
+          # Lossless HEIC (libyaif-heif's x265 when the system has no 4:4:4 encoder): hvcC chroma_format_idc 3.
+          "$RUNNER_TEMP/p/bin/yaif" decode docs/samples/screenshot.yaif "$RUNNER_TEMP/ll.heic" -m lossless
+          python3 -c "import sys; d = open(sys.argv[1], 'rb').read(); i = d.find(b'hvcC'); sys.exit(i < 0 or d[i + 20] & 3 != 3)" "$RUNNER_TEMP/ll.heic" \
+            || { echo "::error::the lossless HEIC is not 4:4:4" >&2; exit 1; }
 
       # macOS: an input of the universal job below, not a release file (publish takes yaif-*).
       - uses: actions/upload-artifact@v7
@@ -197,7 +201,7 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False git tar zip \
             mingw64-gcc mingw64-gcc-c++ mingw64-zlib mingw64-libwebp \
             mingw64-LibRaw mingw64-winpthreads mingw64-binutils mingw64-pkg-config \
-            cmake yasm perl patch mingw32-nsis msitools
+            cmake yasm nasm perl patch mingw32-nsis msitools
 
       - uses: actions/checkout@v7
 

@@ -247,6 +247,7 @@ Animations and Live Photos are created with the program only, and export is limi
 
 - [LibRaw](https://www.libraw.org) (LGPL 2.1 or CDDL 1.0) reads and develops camera RAW files. Its headers are in `third_party/libraw/`, and the web version (`docs/yaif_enc.wasm`) contains it.
 - [libwebp](https://chromium.googlesource.com/webm/libwebp) (BSD) writes WebP. Its headers are in `third_party/libwebp/`.
+- [libheif](https://github.com/strukturag/libheif) (LGPL 3) with [kvazaar](https://github.com/ultravideo/kvazaar) (BSD) and [x265](https://bitbucket.org/multicoreware/x265_git) (GPL 2 or later) form libyaif-heif (`libheif-gainmap/`), which writes HEIC with an HDR gain map and lossless HEIC. `install.sh` builds it on your machine; the Windows package ships it, so that package is distributed under the GPL 3 as a whole (x265's GPL with libheif's LGPL 3).
 - The site uses [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (SIL Open Font License, in `docs/fonts/`).
 
 ## Privacy and uninstalling
@@ -256,7 +257,7 @@ Animations and Live Photos are created with the program only, and export is limi
   releases (GitHub sees your IP address, as for any page; see
   [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
   `YAIF_NO_UPDATE_CHECK=1` turns it off. The installers change nothing else over the network; `install.sh`
-  downloads the release (and, to build libyaif-heif, libheif and kvazaar) from GitHub. The
+  downloads the release (and, to build libyaif-heif, libheif, kvazaar and x265 from GitHub and Bitbucket). The
   [web page](https://thibault-savenkoff.github.io/yaif/) runs on your device and uploads nothing.
 - **What the installers change**, all undone by uninstalling: yaif on the `PATH`, the `.yaif` file type
   and its codec (Explorer thumbnails), and one line in your PowerShell profile for Tab completion (Windows);
@@ -266,4 +267,4 @@ Animations and Live Photos are created with the program only, and export is limi
 
 ## License
 
-[MIT](LICENSE). Third-party code keeps its own license, see [Credits](#credits).
+[MIT](LICENSE). Third-party code keeps its own license, see [Credits](#credits); the Windows package, which includes x265, is GPL 3 as a whole.

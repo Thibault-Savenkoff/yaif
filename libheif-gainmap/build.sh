@@ -1,9 +1,12 @@
 #!/bin/sh
 # Builds libyaif-heif: libheif with the gain-map API of its pull request #1503 (pr1503.patch, the
 # rebase kept at github.com/fxthomas/libheif, branch pr/1503-gain-maps-v1.23.1; it applies on
-# 1.23.7, two context.cc hunks with fuzz 2: the CI's tmap check is what vouches for it), and kvazaar (BSD) as its only codec, linked in statically. yaif loads it for one thing:
-# writing a .heic that keeps the photo's HDR gain map (ISO 21496-1 `tmap`), which no released
-# libheif can do. Everything else, reading HEIC first of all, stays on the system's libheif, which
+# 1.23.7, two context.cc hunks with fuzz 2: the CI's tmap check is what vouches for it), with two
+# HEVC encoders linked in statically: kvazaar (BSD) and x265 (GPL 2 or later; with libheif's LGPL 3, a build
+# holding it is GPL 3 as a whole; yaif's own code stays MIT). yaif loads it for two things: writing a .heic that keeps the
+# photo's HDR gain map (ISO 21496-1 `tmap`), which no released libheif can do, with kvazaar (3x
+# faster than x265 for the same quality); and a lossless .heic when the system's encoder has no 4:4:4
+# (kvazaar has none), with x265. Everything else, reading HEIC first of all, stays on the system's libheif, which
 # gets the distribution's security fixes -- this copy would not. Renamed (yaif-heif) so it can
 # never be mistaken for the system one, by name or by soname.
 #
@@ -17,6 +20,8 @@ HEIF=1.23.7
 HEIF_SHA=f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475
 KVAZAAR=2.3.2
 KVAZAAR_SHA=b95d2e20f2b0d8d7ed320055740be2e7a730abe28b153b5a788cfca371cc38b2
+X265=4.2
+X265_SHA=40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210
 
 here=$(cd "$(dirname "$0")" && pwd)
 w=$1
@@ -41,16 +46,23 @@ $cmake -S "$w/kvazaar-$KVAZAAR" -B "$w/b-kvazaar" -DCMAKE_BUILD_TYPE=Release -DC
 cmake --build "$w/b-kvazaar" --parallel "$jobs"
 cmake --install "$w/b-kvazaar"
 
+# x265: assembly only when nasm is there (x86; the C build is slower, never wrong); no libnuma.
+get "https://bitbucket.org/multicoreware/x265_git/downloads/x265_$X265.tar.gz" $X265_SHA
+$cmake -S "$w/x265_$X265/source" -B "$w/b-x265" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$w/x265" \
+  -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_PIC=ON -DENABLE_LIBNUMA=OFF
+cmake --build "$w/b-x265" --parallel "$jobs"
+cmake --install "$w/b-x265"
+
 get "https://github.com/strukturag/libheif/releases/download/v$HEIF/libheif-$HEIF.tar.gz" $HEIF_SHA
 patch -d "$w/libheif-$HEIF" -p1 -s < "$here/pr1503.patch"
 # Renamed; and kvazaar is static, which on Windows kvazaar.h must be told (else dllimport).
 printf '%s\n' 'set_target_properties(heif PROPERTIES OUTPUT_NAME yaif-heif)' \
   'target_compile_definitions(heif PRIVATE KVZ_STATIC_LIB)' >> "$w/libheif-$HEIF/libheif/CMakeLists.txt"
-# Every codec off but kvazaar, so nothing else of this system gets linked in.
-PKG_CONFIG_PATH="$w/kvazaar/lib/pkgconfig:$w/kvazaar/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
+# Every codec off but kvazaar and x265, so nothing else of this system gets linked in.
+PKG_CONFIG_PATH="$w/kvazaar/lib/pkgconfig:$w/kvazaar/lib64/pkgconfig:$w/x265/lib/pkgconfig:$w/x265/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
 $cmake -S "$w/libheif-$HEIF" -B "$w/b-heif" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
   -DWITH_EXPERIMENTAL_GAIN_MAP=ON -DENABLE_PLUGIN_LOADING=OFF -DWITH_KVAZAAR=ON \
-  -DWITH_LIBDE265=OFF -DWITH_X265=OFF -DWITH_X264=OFF -DWITH_OpenH264_DECODER=OFF -DWITH_AOM_DECODER=OFF \
+  -DWITH_LIBDE265=OFF -DWITH_X265=ON -DWITH_X264=OFF -DWITH_OpenH264_DECODER=OFF -DWITH_AOM_DECODER=OFF \
   -DWITH_AOM_ENCODER=OFF -DWITH_DAV1D=OFF -DWITH_SvtEnc=OFF -DWITH_RAV1E=OFF -DWITH_JPEG_DECODER=OFF \
   -DWITH_JPEG_ENCODER=OFF -DWITH_OpenJPEG_DECODER=OFF -DWITH_OpenJPEG_ENCODER=OFF -DWITH_OPENJPH_ENCODER=OFF \
   -DWITH_FFMPEG_DECODER=OFF -DWITH_UVG266=OFF -DWITH_VVDEC=OFF -DWITH_VVENC=OFF -DWITH_LIBSHARPYUV=OFF \

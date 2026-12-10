@@ -40,7 +40,7 @@
             <File Id="libavif.dll" Source="dist/yaif-windows/libavif.dll"/>
             <!-- Writing .heic: the HEVC encoder libheif links. -->
             <File Id="libkvazaar.dll" Source="dist/yaif-windows/libkvazaar.dll"/>
-            <!-- Writing .heic with an HDR gain map: libheif + its gain-map PR (libheif-gainmap/). -->
+            <!-- Writing .heic with an HDR gain map, and lossless .heic: libheif + its gain-map PR, kvazaar and x265 (libheif-gainmap/). -->
             <File Id="libyaif.heif.dll" Source="dist/yaif-windows/libyaif-heif.dll"/>
             <File Id="readme.txt" Source="dist/yaif-windows/README.txt"/>
             <!-- Tab completion needs a line in the user's PowerShell profile. RunCompletion below
@@ -64,6 +64,8 @@
             <File Id="lic.libaom" Source="dist/yaif-windows/LICENSE-libaom.txt"/>
             <File Id="lic.libavif" Source="dist/yaif-windows/LICENSE-libavif.txt"/>
             <File Id="lic.kvazaar" Source="dist/yaif-windows/LICENSE-kvazaar.txt"/>
+            <File Id="lic.x265" Source="dist/yaif-windows/LICENSE-x265.txt"/>
+            <File Id="lic.gpl3" Source="dist/yaif-windows/LICENSE-GPL-3.txt"/>
             <Environment Id="Path" Name="PATH" Value="[INSTALLDIR]" Action="set" Part="last" System="yes" Permanent="no"/>
           </Component>
           <Component Id="Codec" Guid="7E8F9A0B-1C2D-4E3F-8A4B-5C6D7E8F9A12" Win64="yes">
