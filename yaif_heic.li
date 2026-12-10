@@ -154,6 +154,12 @@ static unsigned char *nh_px;
 static unsigned char *nh_meta;
 static long nh_meta_n, nh_meta_cap;
 static const char *nh_msg;
+/* libheif's message may live in the context or encoder, freed before nh_msg is printed: copy it. */
+static void nh_fail(const char *m) {
+  static char b[256];
+  snprintf(b, sizeof b, "%s", m ? m : "libheif error");
+  nh_msg = b;
+}
 
 static void nh_put(const void *p, long n) {
   if (nh_meta_n + n > nh_meta_cap) {
@@ -276,12 +282,7 @@ static int nh_load(const char *name, int pixels) {
     }
     nh_handle_release(h);
   }
-  /* The message may live in the context: copy it before freeing. */
-  if (!ok) {
-    static char err[256];
-    if (e.code && e.message) { snprintf(err, sizeof err, "%s", e.message); nh_msg = err; }
-    else nh_msg = "cannot decode";
-  }
+  if (!ok) { if (e.code && e.message) nh_fail(e.message); else nh_msg = "cannot decode"; }
   nh_context_free(ctx);
   return ok;
 }
@@ -366,7 +367,7 @@ static int nh_export(const char *name, const unsigned char *rgba, int w, int h, 
   /* chroma: interleaved RGB (10), RGBA (11), RRGGBB little-endian (14) */
   e = nh_image_create(w, h, 1, pq ? 14 : np == 4 ? 11 : 10, &img);
   if (!e.code) e = nh_add_plane(img, 10, w, h, pq ? 10 : 8);
-  if (e.code) { nh_msg = e.message; goto end; }
+  if (e.code) { nh_fail(e.message); goto end; }
   d = nh_plane_rw(img, 10, &stride);
   for (y = 0; pq && y < h; y++) {
     const unsigned char *s = pq + (long)y * w * 6;
@@ -430,14 +431,14 @@ static int nh_export(const char *name, const unsigned char *rgba, int w, int h, 
   /* The nclx box is only written when passed in the options (libheif's macOS workaround otherwise). */
   if (nclx && (opt = nh_opts_alloc()) && opt->version >= 4) { opt->nclx = nclx; opt->no_nclx = 0; opt->two_colr = 1; }
   e = nh_encode(ctx, img, enc, opt, &hdl);
-  if (e.code) { nh_msg = e.message; goto end; }
+  if (e.code) { nh_fail(e.message); goto end; }
   if (en) nh_add_exif(ctx, hdl, exif, en);
   if (xn) nh_add_xmp(ctx, hdl, xmp, xn);
 #ifdef _WIN32
   if (yaif_replica()) name = "NUL";   /* libheif writes the file itself: see yaif_fopen in win/yaif_win.h */
 #endif
   e = nh_write_file(ctx, name);
-  if (e.code) { nh_msg = e.message; goto end; }
+  if (e.code) { nh_fail(e.message); goto end; }
   ok = 1;
 end:
   if (opt) nh_opts_free(opt);
@@ -592,7 +593,7 @@ static int ng_export(const char *name, const unsigned char *rgba, int w, int h, 
   ok = 1;
   goto end;
 fail:
-  nh_msg = e.message;
+  nh_fail(e.message);
 end:
   if (opt) ng_opts_free(opt);
   if (nclx) ng_nclx_free(nclx);

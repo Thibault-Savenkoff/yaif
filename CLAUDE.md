@@ -189,15 +189,11 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   (nr_restore, write_dng); TIFF `ext` buffer fixed-size vs merge_ifd0; add_exif reads before its
   bound check; WIC CopyPixels size check in 32 bits; WIC bad_alloc escapes COM; heif_meta.js
   ipma/iloc loops unbounded.
-- Windows: `long` = 32 bits in yaif_par/zlib/hdr C helpers (>2 GB buffers); np_reg 256 slots never
-  reused (long animations); `convert` gets no replicas (slow).
-- Encoder: no 65535 check on non-RAW sources; child exit status never checked (corrupt file, "Done");
-  put_gain_map uses near-lossless eps as wavelet quality on levels 1-4.
-- nu_cmp strcmp: beta.10 < beta.9 -- FIXED 2026-11-12 (semver pre-release order, `nu_pre`; test/update.sh covers it and no longer hard-codes the version).
-- Smaller: nz_inflate dlopens libz.so.1 only (macOS loses PNG iCCP); PNG iDOT copied (Apple);
-  libheif error string used after free; stale HEIC gain map in bench; Qt canRead() true after last
-  frame (no loop); gdk-pixbuf RAW reports sensor size; web strip drops EXIF orientation; unchecked
-  realloc x4; tables init without memory barrier; TIFF maker-note offsets.
+- **All other chunk 1-3 findings checked FIXED (2026-12-10)**: Windows `long`/np_reg slots/convert
+  replicas, 65535 check, child exit status, gain map level (`69df973`); nu_cmp; nz_inflate dylib
+  fallback, iDOT, bench gain map, Qt canRead, gdk-pixbuf RAW size, web orientation, reallocs, table
+  init barriers. Last one fixed 2026-12-10: libheif error text read after its context was freed
+  (`nh_fail` copies it). The review list is closed.
 
 ### Since the pre-v2.0.0 review (2026-11-12)
 - Chunk 4 items (1)-(6) fixed and committed on `v2` (`2462fae`, `38e06a5`, `b86d3ae`), NOT pushed, NOT run on
