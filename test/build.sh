@@ -14,8 +14,11 @@ T=$(mktemp -d)
 case $T in "${TMPDIR:-/tmp}"/*) ;; *) echo "test/build.sh: unsafe mktemp path: $T" >&2; exit 1 ;; esac
 
 fail=0
+# A yaif already built here is set aside and put back: the test needs a tree without one.
+for f in yaif yaif.c; do [ -e "$f" ] && mv -- "$f" "$T/keep.$f"; done
 cleanup() {
   rm -f -- ./yaif ./yaif.c
+  for f in yaif yaif.c; do [ -e "$T/keep.$f" ] && mv -- "$T/keep.$f" "$f"; done
   if [ "$fail" = 0 ]; then
     case $T in "${TMPDIR:-/tmp}"/*) rm -rf -- "$T" ;; esac
   else

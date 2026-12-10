@@ -13,9 +13,10 @@ cp test/corpus/* "$T/" 2>/dev/null || true
 d=$(ls "$T" | head -1)
 ./yaif encode "$T/$d" > /dev/null
 [ -f "$T/${d%.*}.yaif" ] || { echo "DERIVED DESTINATION FAILED: $T/${d%.*}.yaif"; fail=1; }
-# A last name that is not a readable file stays the destination, .yaif or not.
-./yaif encode "$T/$d" "$T/out.img" > /dev/null
-[ -f "$T/out.img" ] || { echo "EXPLICIT DESTINATION FAILED"; fail=1; }
+# An explicit destination must end in .yaif (refused otherwise, nothing written).
+./yaif encode "$T/$d" "$T/out.yaif" > /dev/null
+[ -f "$T/out.yaif" ] || { echo "EXPLICIT DESTINATION FAILED"; fail=1; }
+if ./yaif encode "$T/$d" "$T/out.img" > /dev/null 2>&1 || [ -e "$T/out.img" ]; then echo "NON-.yaif DESTINATION NOT REFUSED"; fail=1; fi
 printf "%-28s %9s %9s %9s %8s %8s\n" image yaif png_opt webp_ll yaif/png yaif/webp
 [ $# -eq 0 ] && set -- test/corpus/*
 for f in "$@"; do
