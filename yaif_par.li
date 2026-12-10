@@ -8,6 +8,7 @@ Header
   // the next wait_all.
   - include := `
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
@@ -15,6 +16,16 @@ Header
 #include <unistd.h>
 `;
   - external := `
+/* Lisaac 0.7 (zip of 2026-12-10) runs some loops on its own thread pool (li_par_for): a fork()ed
+   replica has none of those threads and waits for them forever. yaif already uses every core
+   through its replicas, so the pool stays at one thread (the compiler's LI_THREADS). */
+__attribute__((constructor)) static void np_one_thread(void) {
+#ifdef _WIN32
+  _putenv("LI_THREADS=1");
+#else
+  setenv("LI_THREADS", "1", 1);
+#endif
+}
 /* WebAssembly has no fork: the page runs N copies ("replicas") of the same command instead
    (YAIF_REPLICA=r/N). They stay identical: job j runs in replica j mod N only, the others skip
    it, and at wait_all each replica sends the bytes its jobs changed in the shared buffers and

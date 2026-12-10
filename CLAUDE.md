@@ -271,6 +271,12 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   LibRaw rebuilt into `/var/tmp/yaif-work/lr` (LD_LIBRARY_PATH/LIBRARY_PATH for raw.sh); Ultra HDR checks
   need ImageMagick+UHDR (absent: SKIP). Trap: editing a `sh` script while it runs breaks it (dash reads
   as it goes). **To redo before v2.0.0**: `docs/samples/screenshot.yaif` still shows the old "Make a .nova" page.
+- **Lisaac 0.7 republished AGAIN 2026-12-10 09:45 GMT**: the new runtime runs some loops on its own
+  pthread pool (`li_par_for`, env `LI_THREADS`); yaif's fork()ed replicas inherit a pool without
+  threads and wait forever (every CI run that day hung ~1 h: decode of photo.yaif, unit.sh). Fix:
+  `yaif_par.li` constructor sets `LI_THREADS=1` (replicas already use every core); 18 corpus encodes
+  byte-identical to the previous compiler. Local new compiler: `/var/tmp/yaif-work/lc9/lisaac/bin`.
+  Also: x265 NEON asm is not PIC on Linux arm64 -> `-DENABLE_ASSEMBLY=OFF` there (build.sh).
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
