@@ -38,18 +38,22 @@ a = np.asarray(Image.open('$T/gm.png').convert('RGBA')).ravel(); b = np.fromfile
 print('ok' if a.shape == b.shape and (a == b).all() else 'bad')")
   [ "$ok" = ok ] && echo "OK   $b gain map, JS = yaif ($r)" || { echo "FAIL $b gain map JS/yaif"; fail=1; }
   ./yaif decode $T/t.yaif $T/hdr.png -hdr >/dev/null 2>&1 && ./yaif decode $T/t.yaif $T/u.jpg >/dev/null 2>&1 || { echo "FAIL $b: yaif HDR export"; fail=1; continue; }
-  magick -define uhdr:output-color-transfer=pq UHDR:$T/u.jpg -depth 16 $T/u.png 2>/dev/null
-  check "$b Ultra HDR (yaif) vs -hdr PNG:" "$(mad $T/u.png $T/hdr.png)" 1
-  magick $T/t.png -quality 95 $T/p.jpg && magick $T/gm.png -quality 95 $T/g.jpg
-  node test/uhdr_js.js $T/t.yaif $T/gm.raw $T/p.jpg $T/g.jpg $T/j.jpg >/dev/null
-  magick -define uhdr:output-color-transfer=pq UHDR:$T/j.jpg -depth 16 $T/j.png 2>/dev/null
-  check "$b Ultra HDR (JS)   vs -hdr PNG:" "$(mad $T/j.png $T/hdr.png)" 2
+  if ! magick -list format 2>/dev/null | grep -q UHDR; then
+    echo "SKIP $b Ultra HDR checks (no ImageMagick 7 with UHDR)"
+  else
+    magick -define uhdr:output-color-transfer=pq UHDR:$T/u.jpg -depth 16 $T/u.png 2>/dev/null
+    check "$b Ultra HDR (yaif) vs -hdr PNG:" "$(mad $T/u.png $T/hdr.png)" 1
+    magick $T/t.png -quality 95 $T/p.jpg && magick $T/gm.png -quality 95 $T/g.jpg
+    node test/uhdr_js.js $T/t.yaif $T/gm.raw $T/p.jpg $T/g.jpg $T/j.jpg >/dev/null
+    magick -define uhdr:output-color-transfer=pq UHDR:$T/j.jpg -depth 16 $T/j.png 2>/dev/null
+    check "$b Ultra HDR (JS)   vs -hdr PNG:" "$(mad $T/j.png $T/hdr.png)" 2
+  fi
   ./yaif decode $T/t.yaif $T/h.avif -hdr >/dev/null 2>&1 && heif-dec $T/h.avif $T/a.png >/dev/null 2>&1
   heif-info -d $T/h.avif | grep -q "transfer_characteristics: 16" || { echo "FAIL $b AVIF not tagged PQ"; fail=1; }
   check "$b -hdr AVIF        vs -hdr PNG:" "$(mad $T/a.png $T/hdr.png)" 2
   [ "$(heif-info -d $T/h.avif | grep -c 'Box: clli\|Box: mdcv')" = 2 ] || { echo "FAIL $b -hdr AVIF without clli/mdcv"; fail=1; }
   ./yaif decode $T/t.yaif $T/g.avif >/dev/null 2>&1 && heif-dec $T/g.avif $T/s.png >/dev/null 2>&1
-  lossy=$(grep -c "(lossy" $T/enc.txt)
+  lossy=1; ./yaif info $T/t.yaif | grep -q 'FDAT.*lossless,' && lossy=0
   [ "$(heif-info -d $T/g.avif | grep -c 'item_type: tmap')" = "$lossy" ] || { echo "FAIL $b AVIF gain map: expected $lossy tmap item"; fail=1; }
   check "$b gain map AVIF SDR vs PNG:  " "$(mad $T/s.png $T/t.png)" 2
   ./yaif decode $T/t.yaif $T/h.tif -hdr >/dev/null 2>&1 || { echo "FAIL $b: yaif HDR TIFF"; fail=1; continue; }
