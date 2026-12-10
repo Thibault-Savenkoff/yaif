@@ -48,11 +48,11 @@ cmake --install "$w/b-kvazaar"
 
 # x265: assembly only when nasm is there (x86; the C build is slower, never wrong); no libnuma.
 # Linux arm64: its NEON assembly is not position-independent (ld refuses it in a .so), so C only.
-asm=ON
-[ "$(uname -s)-$(uname -m)" = Linux-aarch64 ] && asm=OFF
+asm=
+[ "$(uname -s)-$(uname -m)" = Linux-aarch64 ] && asm=-DENABLE_ASSEMBLY=OFF
 get "https://bitbucket.org/multicoreware/x265_git/downloads/x265_$X265.tar.gz" $X265_SHA
 $cmake -S "$w/x265_$X265/source" -B "$w/b-x265" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$w/x265" \
-  -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_PIC=ON -DENABLE_LIBNUMA=OFF -DENABLE_ASSEMBLY=$asm
+  -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_PIC=ON -DENABLE_LIBNUMA=OFF $asm
 cmake --build "$w/b-x265" --parallel "$jobs"
 cmake --install "$w/b-x265"
 

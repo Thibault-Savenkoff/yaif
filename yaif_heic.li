@@ -363,7 +363,13 @@ static int nh_export(const char *name, const unsigned char *rgba, int w, int h, 
   if (!nh_open_enc()) return 0;
   ctx = nh_context_alloc();
   e = nh_get_encoder_e(ctx, av1 ? 4 : 1, &enc);
-  if (e.code) { nh_msg = av1 ? "libheif has no AVIF encoder" : "libheif has no HEIC encoder"; goto end; }
+  if (e.code) {
+    /* A system libheif without its encoder plugin (Ubuntu's): libyaif-heif writes it. */
+    int r = av1 || pq ? -1 : ng_plain(name, rgba, w, h, np, lossless, q, exif, en, icc, icn, xmp, xn);
+    if (r >= 0) { ok = r; goto end; }
+    nh_msg = av1 ? "libheif has no AVIF encoder" : "libheif has no HEIC encoder";
+    goto end;
+  }
   /* Lossless needs 4:4:4: an encoder without it (kvazaar: Debian's default, and the Windows build's
      libheif) would subsample the R/G/B planes stored as-is (26 dB, wrong colours). Then x265 in
      libyaif-heif; without it, quality 90. */
