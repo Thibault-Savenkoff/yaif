@@ -93,7 +93,7 @@ YAIF stores 8 bits per channel. 10-bit HEIC images (iPhone screenshots) are roun
 
 ## Install
 
-**Linux and macOS:**
+### Linux and macOS
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.sh | bash
@@ -115,28 +115,38 @@ Building from source instead (you have the [Lisaac Ω](https://lisaac.org) compi
 
 There is no package yet.
 
-**Windows (64-bit):** four ways, all from the [release page](https://github.com/Thibault-Savenkoff/yaif/releases):
+### Windows (64-bit)
 
-- **`yaif-<version>-windows-x86_64-setup.exe`**: the usual installer, in your language. Asks for me only or all users.
-- **`….msi`**: the same files for deployment tools (all users).
-- **`….zip`**: unzip it and double-click `install.bat`. It asks: `M` me only (no administrator rights) or `A` all users
-  (asks for them; if refused, nothing is installed).
-- **PowerShell, no administrator and no SmartScreen warning** (a script is not a downloaded `.exe`):
-  `irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex` installs the latest release
-  for your account only (checksum verified).
+In PowerShell, no administrator rights and no SmartScreen warning (a script is not a downloaded `.exe`):
 
-Each puts `yaif` on the `PATH`, registers the `.yaif` file type and the codec (Explorer thumbnails and previews),
+```powershell
+irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex
+```
+
+It installs the latest release for your account only (checksum verified), with the Explorer thumbnails. Open a new
+terminal, then `yaif --version`. To remove it: Settings > Apps > YAIF.
+
+Or download from the [release page](https://github.com/Thibault-Savenkoff/yaif/releases):
+
+| File | What it is |
+| --- | --- |
+| `yaif-<version>-windows-x86_64-setup.exe` | The usual installer, in your language. Asks: me only, or all users. |
+| `yaif-<version>-windows-x86_64.msi` | The same files for deployment tools (all users). |
+| `yaif-<version>-windows-x86_64.zip` | Unzip it and double-click `install.bat`. It asks: `M` me only (no administrator rights) or `A` all users (asks for them; if refused, nothing is installed). |
+
+Every way puts `yaif` on the `PATH`, registers the `.yaif` file type and the codec (Explorer thumbnails and previews),
 sets up PowerShell Tab completion (Windows PowerShell and PowerShell 7) and adds an entry in Settings > Apps, which
 also uninstalls it. The setup replaces an install made another way (after asking); `install.bat` and `install.ps1`
-ask you to uninstall it first. cmd.exe has no hook for a third-party
-program's arguments, so no completion there.
+ask you to uninstall it first. cmd.exe has no hook for a third-party program's arguments, so no completion there.
 
 Camera RAW works, and HEIC and AVIF both ways: the package carries LibRaw, libheif with libde265, kvazaar and x265,
 and aom with libavif, cross-compiled by `win/deps.sh` because Fedora packages none of them for MinGW. The
 installers are **not signed**, so SmartScreen shows "unknown publisher". To build from source on Windows, see
 [Build](#build).
 
-**Browser:** nothing to install, the [web page](https://thibault-savenkoff.github.io/yaif/) runs YAIF on your device.
+### Browser
+
+Nothing to install, the [web page](https://thibault-savenkoff.github.io/yaif/) runs YAIF on your device.
 
 Once a day, in a terminal, `yaif` checks in the background for a newer version and prints one line if there
 is one; a failed check (no network) is silent, and it never runs in a script. `YAIF_NO_UPDATE_CHECK=1` turns
