@@ -293,6 +293,18 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   uninstaller silently (NSIS /S _?=, msiexec /x /qn, install.ps1's uninstall.ps1 + 5 s wait because it
   rmdirs its folder later) (`5f0db77`, compiled only, never run on Windows). MSI still only replaces
   an MSI. **beta.20 PUBLISHED 2026-12-11** (tag on `f19bdce`, run `48739546823`, 7 jobs + publish green, 7 assets). To test on Windows: B.1 French end lines, setup over the zip install (ALREADY message, one YAIF left), A.4 lossless HEIC = 3.
+- **4:4:4 HEIC (2026-12-11, user's PC)**: Windows "Visionneuse de photos" app shows it, the "Photos" app
+  does not (lossy 4:2:0 fine) -> MANUAL -m row says so (`aeb4bb9`). beta.20 Windows retest all good
+  (French install.bat end lines, setup replaces the zip install -> one YAIF, lossless HEIC = 3).
+- **build.bat (2026-12-11, `a18b9d1`, user wanted it)**: Lisaac runs on Windows (user has
+  `~\lisaac\bin\lisaac.exe` + its w64devkit gcc 16). `build.bat` -> `win/build.ps1`: `lisaac yaif.li -boost
+  -partial` (writes yaif.c only), gcc/windres like win/build.sh (+ -lpthread) into `win/out`, also
+  yaif_wic.dll, then a BOM copy of install.ps1 with `-Ask -Built win\out` (new option: downloads the latest
+  release zip and swaps in the built yaif.exe/yaif_wic.dll; forwarded on elevation). First real run
+  failed: the user's git checkout was CRLF and Lisaac fails on CRLF ("Incorrect slot" at line 14) ->
+  `.gitattributes` *.li/*.sh eol=lf, *.bat crlf (`352fa97`); user to re-checkout (`git rm -r --cached .;
+  git reset --hard`). Lisaac 0.7 republished again 2026-12-11 08:14 GMT: compiles yaif fine here
+  (`/var/tmp/yaif-work/lc10`). In progress: user reports the M/A question was not offered (details asked).
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
