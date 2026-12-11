@@ -281,6 +281,18 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   (Ubuntu) now falls back to libyaif-heif (`4501bc1`). **CI green on all 7 jobs (run `48645095599`)**,
   Windows x265 mingw build included. Screenshot sample retaken (`b2ae337`, page `?v=21`).
   **beta.19 PUBLISHED 2026-12-11** (tag on `d265427`, run `48729159658`, 7 jobs + publish green, 7 assets, pre-release). To test: Windows install + lossless HEIC, Fedora `curl | bash` in French, Mac uninstall; then v2 -> main only on "fusionne".
+- **beta.19 Windows test (user, 2026-12-11)**: setup install/help FR/Tab/AVIF tmap/uninstall OK; zip
+  install.bat M/A + UAC refused OK. Found: (1) lossless HEIC "libyaif-heif: no such HEVC encoder" --
+  mingw64-cmake searches its sysroot only, so libheif never saw our x265 (summary said "not found", CI
+  stayed green); fixed with explicit X265_INCLUDE_DIR/X265_LIBRARY + build.sh fails without the
+  'HEVC encoder version' string (`27f272f`). Note: on Windows libyaif-heif links the sysroot's kvazaar
+  DLL, not the static one. (2) install.ps1's last 2 lines English: gensh cut main/uninstaller at the
+  uninstaller's start, not its end. (3) User: setup ignored an existing install -> user chose "warn
+  then replace": .onInit finds Uninstall\YAIF (HKLM/HKCU) or the MSI (DisplayName "YAIF image format",
+  WindowsInstaller=1), OK/Cancel `ALREADY` string (20 languages), section -RemoveOld runs the old
+  uninstaller silently (NSIS /S _?=, msiexec /x /qn, install.ps1's uninstall.ps1 + 5 s wait because it
+  rmdirs its folder later) (`5f0db77`, compiled only, never run on Windows). MSI still only replaces
+  an MSI. **beta.20 PREPARED (`92a333b`)**, tag after CI.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
