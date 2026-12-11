@@ -292,7 +292,7 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   WindowsInstaller=1), OK/Cancel `ALREADY` string (20 languages), section -RemoveOld runs the old
   uninstaller silently (NSIS /S _?=, msiexec /x /qn, install.ps1's uninstall.ps1 + 5 s wait because it
   rmdirs its folder later) (`5f0db77`, compiled only, never run on Windows). MSI still only replaces
-  an MSI. **beta.20 PREPARED (`92a333b`)**, tag after CI.
+  an MSI. **beta.20 PUBLISHED 2026-12-11** (tag on `f19bdce`, run `48739546823`, 7 jobs + publish green, 7 assets). To test on Windows: B.1 French end lines, setup over the zip install (ALREADY message, one YAIF left), A.4 lossless HEIC = 3.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
