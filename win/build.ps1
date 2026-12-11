@@ -36,5 +36,5 @@ Run "$out\yaif.exe" --version
 Write-Host "==> Installing"
 # Windows PowerShell 5.1 reads a script without a BOM as ANSI (accents garbled): run a copy that has one.
 Set-Content "$out\install.ps1" (Get-Content "$root\install.ps1" -Raw -Encoding UTF8) -Encoding UTF8
-$a = if ($args.Count) { $args } else { @('-Ask') }
+$a = @(if ($args.Count) { $args } else { '-Ask' })   # @(): an if would hand back the string alone, splatted char by char
 & "$out\install.ps1" @a -Built $out
