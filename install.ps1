@@ -132,7 +132,21 @@ try {
     New-Item -ItemType Directory $dir -Force | Out-Null
     # The helper scripts are in scripts\ from the release after beta.13 on, next to yaif.exe before.
     if (Test-Path "$from\scripts") { Remove-Item "$dir\yaif-completion.ps1", "$dir\yaif-profile.ps1" -ErrorAction SilentlyContinue }
-    if ($from -ne $dir) { Copy-Item "$from\*" $dir -Recurse -Force }
+    if ($from -ne $dir) {
+        # A file in use (yaif.exe, or a DLL Explorer holds for the thumbnail codec) cannot be overwritten but can be
+        # renamed: move it aside, copy the new one, and delete the leftovers now or at the next install.
+        Get-ChildItem $dir -Recurse -File -Filter '*.old-yaif-*' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem $from -Recurse -File | ForEach-Object {
+            $to = Join-Path $dir $_.FullName.Substring($from.Length).TrimStart('\', '/')
+            New-Item -ItemType Directory (Split-Path $to) -Force | Out-Null
+            try { Copy-Item $_.FullName $to -Force -ErrorAction Stop }
+            catch {
+                Rename-Item $to "$([IO.Path]::GetFileName($to)).old-yaif-$([guid]::NewGuid().ToString('N').Substring(0, 6))" -Force
+                Copy-Item $_.FullName $to -Force
+            }
+        }
+        Get-ChildItem $dir -Recurse -File -Filter '*.old-yaif-*' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+    }
 } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 
 # PATH (user, or machine with -AllUsers): edit the registry value itself, [Environment]::SetEnvironmentVariable would flatten
