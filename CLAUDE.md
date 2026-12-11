@@ -334,6 +334,13 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   (SSIMULACRA2) of AVIF's size at equal quality (24 Kodak) -- i.e. BEHIND AVIF (an earlier message wrongly said "ahead").
   README now says YAIF is a toolbox (RAW + HDR + metadata in one file, strong lossless, `yaif convert`), not a JPEG XL/AVIF
   replacement (no native support in browsers/phones). Dates: v1 first commit 2026-06-19, v2 first commit 2026-09-12.
+- **beta.21 PUBLISHED 2026-12-11** (run `48886511691`, 7 jobs + publish green, 7 assets). After it: README restructured
+  (Windows install gets its heading + copyable `irm` command; viewers -> `plugins/README.md`, build+tests -> `BUILDING.md`,
+  README 290 -> 216 lines; **CI reads the Lisaac version from BUILDING.md now -- the move broke every build job until `fe167bb`**);
+  MANUAL/FORMAT reread (MANUAL fixed, FORMAT exact); `install.ps1` renames a locked file aside (`*.old-yaif-*`) instead of
+  failing (user hit zlib1.dll held by Sideloadly, which loads our DLL through the PATH: DLLs in the PATH dir can be picked
+  up by other apps -> idea after v2.0.0: DLLs in a subfolder outside the PATH). User installed the new script OK.
+  Still to do: user's Windows RAW check (1536 px preview in Photo Viewer), then "fusionne".
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
