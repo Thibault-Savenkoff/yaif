@@ -55,7 +55,7 @@ Latest v2 release on github.com/%1	Dernière version v2 sur github.com/%1
 LibRaw: camera RAW	LibRaw : RAW des appareils photo
 Manual: https://github.com/%1/blob/v2/MANUAL.md	Manuel : https://github.com/%1/blob/v2/MANUAL.md
 NOVA's uninstaller failed; run it yourself: bash %1 --uninstall	Le désinstalleur de NOVA a échoué ; lancez-le vous-même : bash %1 --uninstall
-No released libheif can write HDR into a HEIC: building one that can (1-3 min)...	Aucune libheif publiée ne sait écrire le HDR dans un HEIC : compilation d'une qui le sait (1 à 3 min)...
+No released libheif can write HDR into a HEIC: building one that can (1-3 min)...	Aucune version publiée de libheif ne sait écrire le HDR dans un HEIC : compilation d'une version qui en est capable (1 à 3 min)...
 Options:	Options :
 Qt 6 not found, Qt/KDE plugins skipped.	Qt 6 introuvable, greffons Qt/KDE ignorés.
 Qt plugin (Gwenview, Okular, Krita)	Greffon Qt (Gwenview, Okular, Krita)
