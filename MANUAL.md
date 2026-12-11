@@ -9,6 +9,7 @@ installing and the viewer plugins are in [README.md](README.md).
 - [How the encoder decides](#how-the-encoder-decides)
 - [Encoding](#encoding)
 - [Decoding](#decoding)
+- [Converting](#converting)
 - [Animations](#animations)
 - [HDR](#hdr)
 - [Camera RAW](#camera-raw)
@@ -253,11 +254,11 @@ the SDR image, which every viewer shows as the iPhone does, and the gain map, wh
 lossless `.yaif` (a screenshot) still gives a lossless AVIF or HEIC, without the gain map.
 
 No released libheif can write a HEIC gain map yet, so `install.sh` builds **libyaif-heif**: libheif with its
-gain-map pull request (#1503) and kvazaar, 1–3 minutes, into `lib/yaif/` next to `bin/yaif`
-(`libheif-gainmap/` in the source; the Windows installers ship it built). It needs cmake and a C/C++
-compiler; the installer says what to install when they are missing, and `--no-heic-hdr` skips it. yaif
-loads it only to write a HEIC with a gain map: reading HEIC stays on your system's libheif, which gets its
-security updates. Without it, `.heic` output is SDR only.
+gain-map pull request (libheif/libheif#1503), kvazaar and x265 (for lossless HEIC), a few minutes on all your
+cores, into `lib/yaif/` next to `bin/yaif` (`libheif-gainmap/` in the source; the Windows installers ship it
+built). It needs cmake and a C/C++ compiler; the installer says what to install when they are missing, and
+`--no-heic-hdr` skips it. yaif loads it only to write a HEIC (with its gain map, or lossless): reading HEIC stays
+on your system's libheif, which gets its security updates. Without it, `.heic` output is SDR only.
 
 `-hdr` writes the HDR rendition itself, in absolute brightness (PQ, SDR white = 203 nits). It is for HDR
 editors and players: a viewer that does not tone map PQ to its screen, such as Gwenview on an SDR screen,
@@ -277,6 +278,10 @@ yaif decode IMG_1401.yaif sensor.pgm                       # the bare sensor fra
 ```
 
 `-look canon` (the default) follows the camera's rendering; `-look darktable` follows darktable's.
+
+Viewers that cannot develop a RAW (Windows Photo Viewer, the Qt, glycin and GTK plugins) show the file's 1536 px
+preview; the `.dng` it writes carries that preview as its thumbnail. `yaif decode` to `.jpg` develops the full
+image with LibRaw.
 
 ## Metadata and Live Photos
 
@@ -314,7 +319,7 @@ yaif bench photo.png ...   # lossless size and bits per pixel of each source, wi
 # A screenshot for a bug report, exact and small
 yaif encode shot.png shot.yaif -m lossless
 
-# A photo for a web page, smaller than the JPEG it came from
+# A photo to share: the wavelet, at the JPEG's own quality
 yaif encode photo.jpg photo.yaif -m lossy
 
 # The same photo, visibly untouched but as small as possible
