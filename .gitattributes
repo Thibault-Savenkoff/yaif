@@ -1,0 +1,4 @@
+# Lisaac reads only LF line endings (a CRLF copy fails at the first slot): keep them LF on Windows too.
+*.li text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
