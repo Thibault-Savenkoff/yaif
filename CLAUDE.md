@@ -352,6 +352,11 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
 - **v2.0.0 PREPARED 2026-12-12** (`13c3516`, on main and v2, CI green): `yaif.li` version `2.0.0`, `release/NOTES-v2.0.0.md`
   (not a pre-release: the workflow only flags beta/alpha/rc). Waiting for the user to push tag `v2.0.0`; then check the release
   (7 assets, notes, not pre-release). After: CodeQL + Dependabot version updates, maybe delete branch `v2`.
+- **v2.0.0 PUBLISHED 2026-12-12** (tag on `efdec3f`, run `48897539533`, 7 assets, stable, Latest). Branch `v2` DELETED (remote) and the
+  local one renamed `main`: work happens on `main` now (CI triggers `[main, v2]` still, harmless); v1 stays on branch `v1`; a v3 would
+  get a new branch. CodeQL default setup on (actions, c-cpp), `.github/dependabot.yml` (actions + glycin crate, monthly; first PRs open).
+  Known cosmetic bug, deferred (v2.0.1): the web compare slider shows the canvas (CSS-downscaled, bilinear) sharper than the
+  `<img>` source when the photo is displayed smaller than its size; identical at 100 % zoom (user checked) -> not the codec.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
