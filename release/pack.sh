@@ -28,7 +28,7 @@ install -m 755 "$bin" "$dest/bin/yaif"
 # package then held bin/ alone and build.sh installed that without a word. A fresh extract has no
 # build artifacts to skip, so plain find is right there.
 paths="install.sh completions libyaif libheif-gainmap plugins/qt plugins/kde plugins/glycin plugins/gdk-pixbuf plugins/quicklook imhex
-       plugins/mime README.md MANUAL.md FORMAT.md LICENSE"
+       plugins/mime plugins/README.md README.md BUILDING.md MANUAL.md FORMAT.md LICENSE"
 # shellcheck disable=SC2086
 if [ -e .git ]; then git ls-files $paths; else find $paths -type f; fi |
 while read -r f; do

@@ -110,7 +110,7 @@ lists the rest. To remove everything it installed, and nothing else:
 bash ~/.local/share/yaif/install.sh --uninstall     # add --system or --prefix DIR if you installed with it
 ```
 
-Building from source instead (you have the [Lisaac Ω](https://lisaac.org) compiler)? See [Build](#build):
+Building from source instead (you have the [Lisaac Ω](https://lisaac.org) compiler)? See [BUILDING.md](BUILDING.md):
 `build.sh` compiles and runs the same installer on the result.
 
 There is no package yet.
@@ -152,45 +152,7 @@ Once a day, in a terminal, `yaif` checks in the background for a newer version a
 is one; a failed check (no network) is silent, and it never runs in a script. `YAIF_NO_UPDATE_CHECK=1` turns
 it off.
 
-Desktop viewers need one more plugin, below.
-
-## Image viewers
-
-`plugins/` makes `.yaif` files open in desktop viewers and show thumbnails. The plugins decode with
-[`libyaif/`](libyaif/yaifdec.h), a small C decoder without dependencies (same pixels as `yaif`, on every core).
-`install.sh` builds and installs whichever of these your system has the tools for (see [Install](#install)).
-The table is for building from source without it, or for troubleshooting one plugin. First install the file
-type (all desktops):
-
-```sh
-cp plugins/mime/yaif.xml ~/.local/share/mime/packages/ && update-mime-database ~/.local/share/mime
-```
-
-| Viewers | Plugin | Install |
-| --- | --- | --- |
-| KDE: Gwenview, Okular, Krita, any Qt 6 app | `plugins/qt` | `cmake -S plugins/qt -B build-qt && cmake --build build-qt && sudo cmake --install build-qt` |
-| KDE: Dolphin thumbnails (KDE's image thumbnailer has a fixed list of types, so `.yaif` needs its own) | `plugins/kde` | `plugins/qt` installed, then `cmake -S plugins/kde -B build-kde && cmake --build build-kde && sudo cmake --install build-kde` (needs `kf6-kio-devel`) |
-| GNOME: Loupe, Nautilus thumbnails (glycin) | `plugins/glycin` | `cargo build --release --manifest-path plugins/glycin/Cargo.toml`, then the two lines below |
-| GTK apps using gdk-pixbuf: Eye of GNOME, GIMP, older apps | `plugins/gdk-pixbuf` | `make -C plugins/gdk-pixbuf && sudo make -C plugins/gdk-pixbuf install` |
-| Windows: Explorer thumbnails and preview, Paint, XnView MP (WIC) | `plugins/wic` | the `-setup.exe` from `win/dist.sh` (MinGW, NSIS), or `regsvr32 yaif_wic.dll` as administrator |
-
-glycin loader, for your user:
-
-```sh
-mkdir -p ~/.local/share/glycin-loaders/2+/conf.d
-printf '[loader:image/x-yaif]\nExec=%s\n' "$PWD/plugins/glycin/target/release/glycin-yaif" > ~/.local/share/glycin-loaders/2+/conf.d/glycin-yaif.conf
-```
-
-Animations play in Qt and glycin (gdk-pixbuf shows the first frame). RAW files show their embedded thumbnail.
-Build needs: `qt6-qtbase-devel`, `kf6-kio-devel`, `gdk-pixbuf2-devel`, Rust 1.92 (Fedora package names).
-
-What a codec cannot reach:
-
-- **Windows Photos** and the **iOS Photos** app take no third-party codec, whatever the format: `.yaif` opens
-  in Windows Photo Viewer instead (set by the installer), which is sharp only at 100 % scaling and shows the
-  frames of an animation as pages rather than playing them. A YAIF viewer is the way out, and is not written yet.
-- **IrfanView** has no public plugin API; whether it reads WIC codecs is untested. XnView MP does.
-- KDE's own image thumbnailer carries a fixed list of MIME types, hence `plugins/kde`.
+`install.sh` offers the desktop viewer plugins (see [plugins/README.md](plugins/README.md)).
 
 ## What's inside
 
@@ -205,53 +167,11 @@ What a codec cannot reach:
 | **Speed** | Images are coded in independent stripes and decoded on every core, in the program and in the browser. |
 | **Container** | PNG-like chunks: `IHDR` header, `PREV` thumbnail first so viewers show something at once, `FDAT`/`FDLT` frames, `GMAP` HDR gain map, `MDAT` metadata, `LIVE` Live Photo video. Unknown chunks are skipped. |
 
-## Build
+## More
 
-You need the [Lisaac Ω](https://lisaac.org) compiler (0.7) and GCC.
-
-```sh
-./build.sh          # compiles, then runs install.sh on the result (same options: --no-plugins, --system...)
-lisaac yaif.li -boost      # or, just the binary: writes ./yaif (and yaif.c)
-```
-
-HEIC/AVIF, WebP and RAW support load their libraries at run time, so `yaif` builds without them and uses them when they are installed:
-[libheif](https://github.com/strukturag/libheif), [libavif](https://github.com/AOMediaCodec/libavif) 1.2+ (AVIF with a gain map; without it, the AVIF has no HDR), [libwebp](https://chromium.googlesource.com/webm/libwebp) and [LibRaw](https://www.libraw.org) 0.22.
-
-`release/pack.sh` builds the archive a release publishes (and what `install.sh --from archive.tar.gz` installs
-from, for testing one without downloading it); `.github/workflows/release.yml` runs it on a `v2.*` tag.
-
-Windows:
-- `build.bat` does what `build.sh` does, on Windows itself, with Lisaac and its gcc (w64devkit) on the `PATH`:
-  it compiles `yaif.exe` and the Explorer codec, then installs them with `install.ps1`, which takes the other DLLs
-  from the latest release's zip.
-- From Linux, `win/build.sh` cross-compiles `yaif.c` to `yaif.exe` with MinGW-w64 (4 cores by default,
-  `YAIF_THREADS=n` for more), and `win/dist.sh` packs the setup, the `.msi` and the `.zip`.
-
-The web version is built with [Emscripten](https://emscripten.org): `docs/build.sh` compiles `yaif.c` and LibRaw to `docs/yaif_enc.wasm`.
-
-## Tests
-
-Each test compares YAIF with a reference, byte for byte or pixel for pixel:
-
-```sh
-test/all.sh            # every script below and a few more, one OK/FAIL line each (~30 min)
-test/check.sh          # lossless round trip of every image, with the size table
-test/libyaif.sh        # the C decoder of the plugins against the program
-test/js.sh             # the JavaScript decoder against the program
-test/replicas.sh       # the multi-core WebAssembly build against the program
-test/raw.sh            # RAW: sensor frame, DNG and developed images against LibRaw
-test/hdr.sh            # HDR: gain map in JavaScript = program, Ultra HDR JPEG read back by libuhdr, AVIF gain map, clli
-test/unit.sh           # unit tests of the Lisaac modules, then corrupt files through `yaif decode`
-test/libyaif_unit.sh   # unit tests and fuzzing of libyaifdec, the decoder inside the plugins
-test/update.sh         # the update check, against a fake curl and release list (no network)
-```
-
-`test/corpus/` holds small synthetic images. The photo tests read your own photos (`test/photos/`, not published).
-The tests need `uv` (Pillow, numpy, tifffile), `zlib-devel`, and use `valgrind` and `libasan` when they are installed.
-
-`test/install.sh` and `test/build.sh` cover the installer and the from-source build the same way, entirely
-under a throwaway `$HOME` and a local fake release server: not part of `test/all.sh` (they need `curl` and
-`python3`, and `test/build.sh` needs Lisaac itself), run them directly.
+- [BUILDING.md](BUILDING.md): build from source (Linux, macOS, Windows, web), and the tests.
+- [plugins/README.md](plugins/README.md): viewer plugins (Qt/KDE, GNOME, GTK, Windows Explorer), what a codec cannot reach.
+- [MANUAL.md](MANUAL.md) (modes, levels, options), [FORMAT.md](FORMAT.md) (the file format).
 
 ## FAQ
 
