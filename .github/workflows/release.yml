@@ -104,7 +104,7 @@ jobs:
 
       # The unit tests (with the corrupt-file fuzz, which needs uv) and the install.sh test, once:
       # they test yaif's code and the installer, not the platform.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         if: matrix.os == 'linux' && matrix.arch == 'x86_64'
 
       - name: Tests
