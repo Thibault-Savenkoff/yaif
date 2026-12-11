@@ -314,6 +314,11 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   raw.githubusercontent served the cached old install.sh (2 jobs; ~5 min cache); after the rerun lossless HEIC = 4:4:4
   and Nautilus thumbnails OK. Linux archive has no samples (only the Windows zip).
   **Mac uninstall CONFIRMED (user, 2026-12-11)**: all planned hardware tests are done; v2 -> main waits only for "fusionne".
+- **Limits kept for v2.0.0 (2026-12-11, user asked to try both)**: (1) lossy luma halos near edges (kodim19, q 50 only): NOT
+  attempted again -- the Kodak/bd.py/proto.py harness is gone from /var/tmp/yaif-work, an earlier luma smoothing showed
+  nothing, q 90 shows no halo; a decoder filter can be added later like the chroma one (flag bit), format not blocked.
+  (2) RAW .yaif shows the 512 px PREV in viewers: user re-confirmed "no bigger thumbnail" (tried 1536 px, reverted);
+  a real in-viewer develop = ~10 s of sensor decode + own demosaic/WB/look, rejected; `yaif decode x.yaif x.jpg` develops with LibRaw.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
