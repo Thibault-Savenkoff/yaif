@@ -307,6 +307,11 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   (`/var/tmp/yaif-work/lc10`). M/A question was skipped: `$a = if (...) { ... } else { @('-Ask') }` returns a bare
   string, splatted char by char -> `@(if ...)` (`92337cf`); build.bat now always pauses. **build.bat CONFIRMED on the
   user's PC** (compile, M/A asked in French, `yaif --version` = beta.20).
+- **Translations reviewed (2026-12-11, `e921301`)**: French re-read line by line (13 fixes); all 18 languages
+  checked mechanically (placeholders, options, help indentation, nothing left in English): clean.
+  install.sh compile jobs now = cores capped by MemAvailable/700 MB (`e9f7fad`; was a fixed 2, x265 made
+  libyaif-heif slow). In progress: Fedora VM (16 cores) `curl | bash` still slow -- asked for `pgrep -c cc1plus`
+  + `free -g` (raw.githubusercontent caches ~5 min: may have served the old install.sh).
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
