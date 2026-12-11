@@ -340,7 +340,10 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   MANUAL/FORMAT reread (MANUAL fixed, FORMAT exact); `install.ps1` renames a locked file aside (`*.old-yaif-*`) instead of
   failing (user hit zlib1.dll held by Sideloadly, which loads our DLL through the PATH: DLLs in the PATH dir can be picked
   up by other apps -> idea after v2.0.0: DLLs in a subfolder outside the PATH). User installed the new script OK.
-  Still to do: user's Windows RAW check (1536 px preview in Photo Viewer), then "fusionne".
+  User's Windows RAW check done: a new .yaif has the 1536 px PREV (93 KB), but it looks softer than a real development.
+  Measured: PSNR vs full development downscaled stays ~34.6 dB at q 75..84, so it is NOT the PREV coding, it is LibRaw's
+  half-size development (2x2 binning). Fix = full-size develop for the PREV (+13 s per RAW encode): NOT done (user: "comme
+  tu veux"; decided to leave it, option after v2.0.0). CI green on `fe167bb`. Remaining: "fusionne".
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
