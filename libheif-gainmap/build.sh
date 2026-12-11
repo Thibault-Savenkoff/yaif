@@ -61,11 +61,13 @@ patch -d "$w/libheif-$HEIF" -p1 -s < "$here/pr1503.patch"
 # Renamed; and kvazaar is static, which on Windows kvazaar.h must be told (else dllimport).
 printf '%s\n' 'set_target_properties(heif PROPERTIES OUTPUT_NAME yaif-heif)' \
   'target_compile_definitions(heif PRIVATE KVZ_STATIC_LIB)' >> "$w/libheif-$HEIF/libheif/CMakeLists.txt"
-# Every codec off but kvazaar and x265, so nothing else of this system gets linked in.
+# Every codec off but kvazaar and x265, so nothing else of this system gets linked in. x265's paths are
+# given outright: a cross toolchain (mingw64-cmake) searches its sysroot only, so it never found ours.
+x265lib=$(find "$w/x265" -name 'libx265.a' | head -1)
 PKG_CONFIG_PATH="$w/kvazaar/lib/pkgconfig:$w/kvazaar/lib64/pkgconfig:$w/x265/lib/pkgconfig:$w/x265/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
 $cmake -S "$w/libheif-$HEIF" -B "$w/b-heif" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
   -DWITH_EXPERIMENTAL_GAIN_MAP=ON -DENABLE_PLUGIN_LOADING=OFF -DWITH_KVAZAAR=ON \
-  -DWITH_LIBDE265=OFF -DWITH_X265=ON -DWITH_X264=OFF -DWITH_OpenH264_DECODER=OFF -DWITH_AOM_DECODER=OFF \
+  -DWITH_LIBDE265=OFF -DWITH_X265=ON -DX265_INCLUDE_DIR="$w/x265/include" -DX265_LIBRARY="$x265lib" -DWITH_X264=OFF -DWITH_OpenH264_DECODER=OFF -DWITH_AOM_DECODER=OFF \
   -DWITH_AOM_ENCODER=OFF -DWITH_DAV1D=OFF -DWITH_SvtEnc=OFF -DWITH_RAV1E=OFF -DWITH_JPEG_DECODER=OFF \
   -DWITH_JPEG_ENCODER=OFF -DWITH_OpenJPEG_DECODER=OFF -DWITH_OpenJPEG_ENCODER=OFF -DWITH_OPENJPH_ENCODER=OFF \
   -DWITH_FFMPEG_DECODER=OFF -DWITH_UVG266=OFF -DWITH_VVDEC=OFF -DWITH_VVENC=OFF -DWITH_LIBSHARPYUV=OFF \
@@ -74,4 +76,6 @@ $cmake -S "$w/libheif-$HEIF" -B "$w/b-heif" -DCMAKE_BUILD_TYPE=Release -DBUILD_S
 cmake --build "$w/b-heif" --parallel "$jobs" --target heif
 lib=$(find "$w/b-heif/libheif" -maxdepth 1 -type f -name 'libyaif-heif*' ! -name '*.a' | head -1)
 [ -n "$lib" ] || { echo "build.sh: no libyaif-heif was built" >&2; exit 1; }
+# libheif skips a codec it cannot find without failing: lossless HEIC needs x265 in.
+LC_ALL=C grep -qa 'HEVC encoder version' "$lib" || { echo "build.sh: x265 was not built into libyaif-heif" >&2; exit 1; }
 cp "$lib" "$out"

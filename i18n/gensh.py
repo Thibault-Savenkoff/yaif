@@ -144,7 +144,10 @@ else: open(lib, 'w', encoding='utf-8').write(text)
 s, marks = ps_parts()
 cut = s.find(UNSPLIT)
 if cut < 0: print('install.ps1: uninstaller start not found'); bad += 1; cut = len(s)
-psk = {'main': ps_keys(s[:cut]), 'uninstall': ps_keys(s[cut:])}
+# The uninstaller is a here-string written to uninstall.ps1: from UNSPLIT to its closing '@; what follows is main again.
+end = s.find("\n'@ |", cut)
+end = len(s) if end < 0 else end
+psk = {'main': ps_keys(s[:cut] + s[end:]), 'uninstall': ps_keys(s[cut:end])}
 new = s
 for name in ('main', 'uninstall'):
     b, e = marks[name]
