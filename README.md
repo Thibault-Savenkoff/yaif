@@ -156,7 +156,7 @@ it off.
 
 ## What's inside
 
-| | |
+| Feature | How it works |
 | --- | --- |
 | **Modes** | `adaptive` (the default) measures each image and codes it exactly or with the wavelet, `lossless` never changes a pixel, `lossy` always trades some. [MANUAL.md](MANUAL.md) has the rules. |
 | **Lossless codec** | Context mixing, as in paq and GraLIC: several models predict each bit and a logistic mixer blends them. Levels 0–4 trade time for size, from palette coding to blended predictors. |
