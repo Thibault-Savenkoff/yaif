@@ -11,7 +11,7 @@
 Half the size of PNG and usually smaller than WebP when every pixel must stay exact, within 15–20 % of AVIF when it need not.
 
 [![Try it in your browser](https://img.shields.io/badge/try_it-in_your_browser-2945c7)](https://thibault-savenkoff.github.io/yaif/)
-[![Status: v2 in progress](https://img.shields.io/badge/status-v2_in_progress-c98314)](#status)
+[![Release](https://img.shields.io/github/v/release/Thibault-Savenkoff/yaif?include_prereleases&color=c98314)](https://github.com/Thibault-Savenkoff/yaif/releases)
 [![Written in Lisaac Ω](https://img.shields.io/badge/written_in-Lisaac_%CE%A9-16191d)](https://lisaac.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2e8b6e)](LICENSE)
 
@@ -32,9 +32,8 @@ with its preview, HDR gain map and metadata; strong lossless compression; and `y
 iPhone HEIC into an AVIF or HEIC that keeps its HDR, or a Canon CR3 into a DNG, in one command. Viewers for
 Windows, Linux and the web are included.
 
-This is the `v2` branch: YAIF rewritten from scratch in [Lisaac Ω](https://lisaac.org), with its own codec.
-v1 (NOVA), on `main`, is a Python container around PNG and JPEG data. v2 replaces it on `main` once it is finished.
-v1 and v2 files are not compatible. The web page linked here is still v1 until v2 reaches `main`.
+YAIF is written from scratch in [Lisaac Ω](https://lisaac.org), with its own codec. It replaces v1 (NOVA, a Python
+container around PNG and JPEG data), which stays on the `v1` branch. v1 and v2 files are not compatible.
 
 ## Numbers
 
@@ -96,7 +95,7 @@ YAIF stores 8 bits per channel. 10-bit HEIC images (iPhone screenshots) are roun
 ### Linux and macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/main/install.sh | bash
 ```
 
 Downloads the right binary (x86_64 or arm64, on Linux as on macOS), installs `yaif` and its shell completion
@@ -120,7 +119,7 @@ There is no package yet.
 In PowerShell, no administrator rights and no SmartScreen warning (a script is not a downloaded `.exe`):
 
 ```powershell
-irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex
+irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/main/install.ps1 | iex
 ```
 
 It installs the latest release for your account only (checksum verified), with the Explorer thumbnails. Open a new

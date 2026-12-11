@@ -53,7 +53,7 @@ KDE / Qt: Gwenview, Okular, Krita open .yaif; Dolphin shows thumbnails.	KDE / Qt
 KF6KIO not found (Fedora: kf6-kio-devel, Debian/Ubuntu: libkf6kio-dev), Dolphin thumbnailer skipped.	KF6KIO introuvable (Fedora : kf6-kio-devel, Debian/Ubuntu : libkf6kio-dev), miniatures Dolphin ignorées.
 Latest v2 release on github.com/%1	Dernière version v2 sur github.com/%1
 LibRaw: camera RAW	LibRaw : RAW des appareils photo
-Manual: https://github.com/%1/blob/v2/MANUAL.md	Manuel : https://github.com/%1/blob/v2/MANUAL.md
+Manual: https://github.com/%1/blob/main/MANUAL.md	Manuel : https://github.com/%1/blob/main/MANUAL.md
 NOVA's uninstaller failed; run it yourself: bash %1 --uninstall	La désinstallation de NOVA a échoué ; lancez-la vous-même : bash %1 --uninstall
 No released libheif can write HDR into a HEIC: building one that can (1-3 min)...	Aucune version publiée de libheif ne sait écrire le HDR dans un HEIC : compilation d'une version qui en est capable (1 à 3 min)...
 Options:	Options :

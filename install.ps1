@@ -1,5 +1,5 @@
 # YAIF installer for Windows, per user by default (no administrator needed):
-#   irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/main/install.ps1 | iex
 # Downloads the latest v2 release's .zip, checks its SHA-256, unpacks it to
 # %LOCALAPPDATA%\Programs\YAIF, puts that folder on your PATH, adds the Tab-completion line to your
 # PowerShell profile and an entry in Settings > Apps. Uninstall from there. The Explorer thumbnail codec is

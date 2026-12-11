@@ -7,7 +7,7 @@ name: Release
 # not apply to tags, so a release always runs).
 on:
   push:
-    branches: [v2]
+    branches: [main, v2]
     tags: ["v2.*"]
     paths-ignore: ["**.md"]
   workflow_dispatch:

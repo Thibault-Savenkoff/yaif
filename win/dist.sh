@@ -85,7 +85,7 @@ which no libheif release has yet, with kvazaar and x265 v4.2 built in
 .heic that keeps a photo's HDR, and a lossless .heic. Because of x265, this package as a whole is
 distributed under the GPL 3 (x265 with libheif's LGPL 3; LICENSE-GPL-3.txt); yaif's own code stays MIT (LICENSE-yaif.txt). The change, the build
 recipe and every source: libheif-gainmap/ in yaif's source,
-https://github.com/Thibault-Savenkoff/yaif/tree/v2/libheif-gainmap
+https://github.com/Thibault-Savenkoff/yaif/tree/main/libheif-gainmap
 
 4. Tab completion, PowerShell only (cmd.exe has no such hook for a third-party program). Run once:
        .\scripts\yaif-profile.ps1
