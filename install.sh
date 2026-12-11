@@ -16,6 +16,15 @@
 set -eu
 
 repo=Thibault-Savenkoff/yaif
+# Compile jobs (libyaif-heif, Qt/KDE plugins): one per core, but one per 700 MB of free memory at most
+# (a C++ compiler takes 300-500 MB; an unbounded make -j ran a 7 GB machine out of memory). JOBS overrides.
+if [ -z "${JOBS:-}" ]; then
+  cores=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)
+  mem=$(awk '/^MemAvailable:/ {print int($2 / 716800)}' /proc/meminfo 2>/dev/null || true)
+  [ -n "$mem" ] || mem=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 2147483648) / 1073741824 ))
+  JOBS=$(( cores < mem ? cores : mem )); [ "$JOBS" -ge 1 ] || JOBS=1
+fi
+export JOBS
 prefix=$HOME/.local
 system=0
 nova_removed=0   # set once the former NOVA install has been removed
@@ -649,7 +658,7 @@ cmake_plugin() {
     { tail -20 "$tmp/$1.log" >&2; warn "%1: configuration failed (log above)" "$2"; return 1; }
   # A bare --parallel is an unbounded make -j (all files at once, out of memory). 2 jobs by default:
   # C++ compilers take 300-500 MB each, and a 7 GB machine was run out of memory. JOBS to override.
-  run user cmake --build "$b" --parallel "${JOBS:-2}" > "$tmp/$1.log" 2>&1 ||
+  run user cmake --build "$b" --parallel "$JOBS" > "$tmp/$1.log" 2>&1 ||
     { tail -20 "$tmp/$1.log" >&2; warn "%1: build failed (log above)" "$2"; return 1; }
   DESTDIR=$TEST_ROOT run root cmake --install "$b" > "$tmp/$1.log" 2>&1 ||
     { tail -20 "$tmp/$1.log" >&2; warn "%1: install failed (log above)" "$2"; return 1; }
