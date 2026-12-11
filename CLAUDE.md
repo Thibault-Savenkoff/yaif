@@ -280,7 +280,7 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   never force it ON (needs nasm; x265 turns it off itself). A system libheif without encoder plugin
   (Ubuntu) now falls back to libyaif-heif (`4501bc1`). **CI green on all 7 jobs (run `48645095599`)**,
   Windows x265 mingw build included. Screenshot sample retaken (`b2ae337`, page `?v=21`).
-  **beta.19 PREPARED (`702b2d9`, CI run `48728098585` green, 7 jobs)**: tag to be pushed by the user.
+  **beta.19 PUBLISHED 2026-12-11** (tag on `d265427`, run `48729159658`, 7 jobs + publish green, 7 assets, pre-release). To test: Windows install + lossless HEIC, Fedora `curl | bash` in French, Mac uninstall; then v2 -> main only on "fusionne".
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
