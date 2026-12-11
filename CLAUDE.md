@@ -276,7 +276,10 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   threads and wait forever (every CI run that day hung ~1 h: decode of photo.yaif, unit.sh). Fix:
   `yaif_par.li` constructor sets `LI_THREADS=1` (replicas already use every core); 18 corpus encodes
   byte-identical to the previous compiler. Local new compiler: `/var/tmp/yaif-work/lc9/lisaac/bin`.
-  Also: x265 NEON asm is not PIC on Linux arm64 -> `-DENABLE_ASSEMBLY=OFF` there (build.sh).
+  Also: x265 NEON asm is not PIC on Linux arm64 -> `-DENABLE_ASSEMBLY=OFF` there (build.sh); on x86
+  never force it ON (needs nasm; x265 turns it off itself). A system libheif without encoder plugin
+  (Ubuntu) now falls back to libyaif-heif (`4501bc1`). **CI green on all 7 jobs (run `48645095599`)**,
+  Windows x265 mingw build included. Next: redo `docs/samples/screenshot.yaif`, then beta.19.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
