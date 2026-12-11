@@ -6,7 +6,7 @@ description = "glycin loader for YAIF images (GNOME Loupe, Nautilus thumbnails)"
 license = "MIT"
 
 [dependencies]
-glycin-utils = { version = "4.1", default-features = false, features = ["async-io", "loader-utils"] }
+glycin-utils = { version = "5.0", default-features = false, features = ["async-io", "loader-utils"] }
 gufo-common = "1.1"
 
 [build-dependencies]
