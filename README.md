@@ -21,10 +21,9 @@ Half the size of PNG and usually smaller than WebP when every pixel must stay ex
 
 ## Status
 
-YAIF stands for **Yet Another Image Format**, which it is. It was called NOVA up to `v2.0.0-beta.6`: the
-name could not be found in a search and `.nova` was already taken. YAIF does not read `.nova` files; convert
-them with the old `nova` first (`nova decode x.nova x.png`, then `yaif encode x.png`). Installing YAIF removes
-an old NOVA install.
+YAIF stands for **Yet Another Image Format**, which it is. It was called NOVA up to `v2.0.0-beta.6`. YAIF does not
+read `.nova` files: convert them with the old `nova` first (`nova decode x.nova x.png`, then `yaif encode x.png`).
+Installing YAIF removes an old NOVA install.
 
 **What it is for.** YAIF is not a replacement for JPEG XL or AVIF for sharing images: no browser, phone or
 editor reads it natively, and its lossy mode is 14–19 % larger than AVIF at the same quality. It is useful as a
@@ -116,22 +115,26 @@ Building from source instead (you have the [Lisaac Ω](https://lisaac.org) compi
 
 There is no package yet.
 
-**Windows:** `yaif-<version>-windows-x86_64-setup.exe` or `….msi` (on the release page, and built by `win/dist.sh`) install
-`yaif.exe`, put it on the `PATH` and register the codec, so the Explorer shows thumbnails and previews.
-The `.zip` is the same files: unzip it and double-click `install.bat` and choose: me only (no administrator rights) or all users (asks for them; if refused, nothing is installed). Uninstall from Settings > Apps. Either
-installer sets up PowerShell tab completion by itself, for Windows PowerShell and PowerShell 7 both; from
-the zip, run `scripts\yaif-profile.ps1` once (its `README.txt` has the details). The completion script is named
-`yaif-completion.ps1`, not `yaif.ps1`, because PowerShell resolves a bare `yaif` to a `.ps1` on the `PATH`
-in preference to `yaif.exe`. cmd.exe has no such hook for a third-party program's arguments.
+**Windows (64-bit):** four ways, all from the [release page](https://github.com/Thibault-Savenkoff/yaif/releases):
 
-Camera RAW works, and HEIC and AVIF both ways: the package carries LibRaw, libheif with libde265 and
-kvazaar, and aom with libavif, cross-compiled by `win/deps.sh` because Fedora packages none of them for
-MinGW. Neither installer is signed yet, so SmartScreen shows "unknown publisher".
+- **`yaif-<version>-windows-x86_64-setup.exe`**: the usual installer, in your language. Asks for me only or all users.
+- **`….msi`**: the same files for deployment tools (all users).
+- **`….zip`**: unzip it and double-click `install.bat`. It asks: `M` me only (no administrator rights) or `A` all users
+  (asks for them; if refused, nothing is installed).
+- **PowerShell, no administrator and no SmartScreen warning** (a script is not a downloaded `.exe`):
+  `irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex` installs the latest release
+  for your account only (checksum verified).
 
-No administrator, and no SmartScreen warning (a script is not a downloaded `.exe`): in PowerShell,
-`irm https://raw.githubusercontent.com/Thibault-Savenkoff/yaif/v2/install.ps1 | iex` installs the latest release for
-your account only (PATH, tab completion, Settings > Apps entry; checksum verified). It leaves out the Explorer
-thumbnail codec, which needs administrator: use the `-setup.exe` for that.
+Each puts `yaif` on the `PATH`, registers the `.yaif` file type and the codec (Explorer thumbnails and previews),
+sets up PowerShell Tab completion (Windows PowerShell and PowerShell 7) and adds an entry in Settings > Apps, which
+also uninstalls it. The setup replaces an install made another way (after asking); `install.bat` and `install.ps1`
+ask you to uninstall it first. cmd.exe has no hook for a third-party
+program's arguments, so no completion there.
+
+Camera RAW works, and HEIC and AVIF both ways: the package carries LibRaw, libheif with libde265, kvazaar and x265,
+and aom with libavif, cross-compiled by `win/deps.sh` because Fedora packages none of them for MinGW. The
+installers are **not signed**, so SmartScreen shows "unknown publisher". To build from source on Windows, see
+[Build](#build).
 
 **Browser:** nothing to install, the [web page](https://thibault-savenkoff.github.io/yaif/) runs YAIF on your device.
 
@@ -207,8 +210,12 @@ HEIC/AVIF, WebP and RAW support load their libraries at run time, so `yaif` buil
 `release/pack.sh` builds the archive a release publishes (and what `install.sh --from archive.tar.gz` installs
 from, for testing one without downloading it); `.github/workflows/release.yml` runs it on a `v2.*` tag.
 
-Windows: `build.bat` does what `build.sh` does, on Windows itself, with Lisaac and its gcc (w64devkit) on the PATH: it compiles `yaif.exe` and the Explorer codec, then installs them with `install.ps1`, which takes the other DLLs from the latest release's zip. From Linux, `win/build.sh` cross-compiles `yaif.c` to `yaif.exe` with MinGW-w64 (same output as on Linux; 4 cores by default, `YAIF_THREADS=n` for more).
-`win/dist.sh` packs it with the WIC codec and the zlib and libwebp DLLs into `dist/yaif-<version>-windows-x86_64-setup.exe` (NSIS installer: `yaif` on the PATH, codec registered, uninstaller in Settings > Apps), the same as a `.msi` (for deployment tools), and a `.zip`.
+Windows:
+- `build.bat` does what `build.sh` does, on Windows itself, with Lisaac and its gcc (w64devkit) on the `PATH`:
+  it compiles `yaif.exe` and the Explorer codec, then installs them with `install.ps1`, which takes the other DLLs
+  from the latest release's zip.
+- From Linux, `win/build.sh` cross-compiles `yaif.c` to `yaif.exe` with MinGW-w64 (4 cores by default,
+  `YAIF_THREADS=n` for more), and `win/dist.sh` packs the setup, the `.msi` and the `.zip`.
 
 The web version is built with [Emscripten](https://emscripten.org): `docs/build.sh` compiles `yaif.c` and LibRaw to `docs/yaif_enc.wasm`.
 
@@ -217,7 +224,7 @@ The web version is built with [Emscripten](https://emscripten.org): `docs/build.
 Each test compares YAIF with a reference, byte for byte or pixel for pixel:
 
 ```sh
-test/all.sh            # the 16 scripts below, one OK/FAIL line each (~30 min)
+test/all.sh            # every script below and a few more, one OK/FAIL line each (~30 min)
 test/check.sh          # lossless round trip of every image, with the size table
 test/libyaif.sh        # the C decoder of the plugins against the program
 test/js.sh             # the JavaScript decoder against the program
