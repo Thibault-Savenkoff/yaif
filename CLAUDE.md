@@ -349,6 +349,9 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   instead of "v2 in progress", `release.yml` runs on `[main, v2]`. Web page live on Pages with `?v=22` (v2 PWA).
   Left: CodeQL + Dependabot version updates (target main), v2.0.0 final (version bump from `2.0.0-beta.21`, notes
   `release/NOTES-v2.0.0.md`, user pushes the tag `v2.0.0`, not a pre-release), then decide whether to keep branch `v2`.
+- **v2.0.0 PREPARED 2026-12-12** (`13c3516`, on main and v2, CI green): `yaif.li` version `2.0.0`, `release/NOTES-v2.0.0.md`
+  (not a pre-release: the workflow only flags beta/alpha/rc). Waiting for the user to push tag `v2.0.0`; then check the release
+  (7 assets, notes, not pre-release). After: CodeQL + Dependabot version updates, maybe delete branch `v2`.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
