@@ -79,6 +79,42 @@ ManifestDPIAware true
 !insertmacro MUI_LANGUAGE "Ukrainian"
 !include lang.nsh
 
+; One YAIF at a time: one already installed by this setup or by install.ps1 (the zip), for all users or for
+; one account, or by the MSI, is uninstalled first (after an OK in .onInit). Otherwise two installs would
+; share the file type and the codec and each add itself to the PATH.
+Var OldCmd   ; what removes it, "" when there is none
+Var OldVer
+Var OldDir
+
+!macro FindYaif ROOT
+  ${If} $OldCmd == ""
+    ReadRegStr $OldCmd ${ROOT} "${UNINST}" "UninstallString"
+    ReadRegStr $OldVer ${ROOT} "${UNINST}" "DisplayVersion"
+    ReadRegStr $OldDir ${ROOT} "${UNINST}" "InstallLocation"
+  ${EndIf}
+!macroend
+
+Function FindOld
+  !insertmacro FindYaif HKLM
+  !insertmacro FindYaif HKCU
+  ; The MSI (all users only) registers under its ProductCode.
+  StrCpy $0 0
+  ${DoWhile} $OldCmd == ""
+    EnumRegKey $1 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall" $0
+    ${If} $1 == ""
+      ${ExitDo}
+    ${EndIf}
+    ReadRegStr $2 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
+    ReadRegDWORD $3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "WindowsInstaller"
+    ${If} $2 == "YAIF image format"
+    ${AndIf} $3 = 1
+      StrCpy $OldCmd '"$SYSDIR\msiexec.exe" /x $1 /qn'
+      ReadRegStr $OldVer HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayVersion"
+    ${EndIf}
+    IntOp $0 $0 + 1
+  ${Loop}
+FunctionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "$(NEED64)"
@@ -86,6 +122,12 @@ Function .onInit
   ${EndIf}
   !insertmacro MULTIUSER_INIT
   SetRegView 64
+  Call FindOld
+  ${If} $OldCmd != ""
+  ${AndIfNot} ${Silent}
+    MessageBox MB_OKCANCEL|MB_ICONINFORMATION "$(ALREADY)" IDOK +2
+    Abort
+  ${EndIf}
 FunctionEnd
 
 Function un.onInit
@@ -115,6 +157,21 @@ FunctionEnd
 Section "-RemoveNova"
   !insertmacro RemoveNova HKLM
   !insertmacro RemoveNova HKCU
+SectionEnd
+
+Section "-RemoveOld"
+  ${If} $OldCmd != ""
+    DetailPrint "$OldCmd"
+    ${If} ${FileExists} "$OldDir\uninstall.exe"
+      ExecWait '"$OldDir\uninstall.exe" /S _?=$OldDir'
+      Delete "$OldDir\uninstall.exe"
+      RMDir "$OldDir"
+    ${Else}
+      ExecWait '$OldCmd'
+      ; install.ps1's uninstaller deletes its folder ~2 s after it exits, and that folder can be $InstDir.
+      Sleep 5000
+    ${EndIf}
+  ${EndIf}
 SectionEnd
 
 Section "YAIF" SecCore
