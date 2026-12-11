@@ -8,7 +8,7 @@
 </h1>
 
 **One image format for photos, screenshots, animations and camera RAW files.**<br>
-Half the size of PNG and usually smaller than WebP when every pixel must stay exact, on par with AVIF when it need not.
+Half the size of PNG and usually smaller than WebP when every pixel must stay exact, within 15–20 % of AVIF when it need not.
 
 [![Try it in your browser](https://img.shields.io/badge/try_it-in_your_browser-2945c7)](https://thibault-savenkoff.github.io/yaif/)
 [![Status: v2 in progress](https://img.shields.io/badge/status-v2_in_progress-c98314)](#status)
@@ -25,6 +25,13 @@ YAIF stands for **Yet Another Image Format**, which it is. It was called NOVA up
 name could not be found in a search and `.nova` was already taken. YAIF does not read `.nova` files; convert
 them with the old `nova` first (`nova decode x.nova x.png`, then `yaif encode x.png`). Installing YAIF removes
 an old NOVA install.
+
+**What it is for.** YAIF is not a replacement for JPEG XL or AVIF for sharing images: no browser, phone or
+editor reads it natively, and its lossy mode is 14–19 % larger than AVIF at the same quality. It is useful as a
+toolbox: one file that holds a photo, a screenshot, an animation or a camera RAW sensor frame (kept bit for bit)
+with its preview, HDR gain map and metadata; strong lossless compression; and `yaif convert`, which turns an
+iPhone HEIC into an AVIF or HEIC that keeps its HDR, or a Canon CR3 into a DNG, in one command. Viewers for
+Windows, Linux and the web are included.
 
 This is the `v2` branch: YAIF rewritten from scratch in [Lisaac Ω](https://lisaac.org), with its own codec.
 v1 (NOVA), on `main`, is a Python container around PNG and JPEG data. v2 replaces it on `main` once it is finished.
@@ -47,8 +54,10 @@ v1 and v2 files are not compatible. The web page linked here is still v1 until v
 | Against | Size of the YAIF file |
 | --- | --- |
 | WebP | **69 %** (PSNR), 80 % (SSIM) |
-| AVIF | 100 % (PSNR), 108 % (SSIM) |
-| HEIC | 100 % (PSNR), 104 % (SSIM) |
+
+Against AVIF (`avifenc -s 4`), on the 24 Kodak photos at equal quality over four quality levels (BD-rate): the
+YAIF file is **114 %** (PSNR) and **119 %** (SSIMULACRA2) of the AVIF's size. AVIF compresses better; YAIF is
+the one that also keeps the RAW frame, the HDR map and the metadata in the same file.
 
 **Camera RAW.** The sensor data of a Canon CR3 is kept bit for bit in 80–85 % of the CR3's size.
 
