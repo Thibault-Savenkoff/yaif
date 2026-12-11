@@ -310,8 +310,9 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
 - **Translations reviewed (2026-12-11, `e921301`)**: French re-read line by line (13 fixes); all 18 languages
   checked mechanically (placeholders, options, help indentation, nothing left in English): clean.
   install.sh compile jobs now = cores capped by MemAvailable/700 MB (`e9f7fad`; was a fixed 2, x265 made
-  libyaif-heif slow). In progress: Fedora VM (16 cores) `curl | bash` still slow -- asked for `pgrep -c cc1plus`
-  + `free -g` (raw.githubusercontent caches ~5 min: may have served the old install.sh).
+  libyaif-heif slow). **Fedora VM (16 cores) `curl | bash` in French CONFIRMED (2026-12-11)**: it was slow because
+  raw.githubusercontent served the cached old install.sh (2 jobs; ~5 min cache); after the rerun lossless HEIC = 4:4:4
+  and Nautilus thumbnails OK. Linux archive has no samples (only the Windows zip).
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
