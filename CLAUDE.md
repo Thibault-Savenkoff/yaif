@@ -326,10 +326,14 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   lossy, tiff, meta, anim, preview all OK. Supersedes "(2) ... user re-confirmed no bigger thumbnail" above (user
   had forgotten the CR3 argument). Luma halos: looked at kodim19 q 50 (2.2 % of source) -- it is lost detail/denoise,
   not rings; no filter planned. Kodak images now in /var/tmp/yaif-work/kodak.
-  **beta.21 PREPARED** (version bump + `release/NOTES-v2.0.0-beta.21.md`); user pushes the tag; then Windows check of a CR3 .yaif in Photo Viewer + thumbnail speed; then v2 -> main on "fusionne".
+  **beta.21 TAG PUSHED 2026-12-11** (on `e33e5a1`, run `48886511691`; notes `release/NOTES-v2.0.0-beta.21.md`; build jobs + macos-universal green, windows/publish pending when noted); then Windows check of a CR3 .yaif in Photo Viewer + thumbnail speed; then v2 -> main on "fusionne".
 - **After v2.0.0 (user, 2026-12-11: "intéressant", except code signing)**: none touches the format. In order of value:
   PowerShell completion filtered by extension (~1 h), Windows on ARM (1-2 days, no ARM PC; x64 exe already runs emulated,
   only the WIC codec needs ARM64), macOS ImageIO/Quick Look Preview support (days), `lisaac -split`. Code signing: not pursued.
+- **README positioning (2026-12-11, `e33e5a1`)**: BD-rate vs AVIF is a SIZE overhead: YAIF lossy is 114 % (PSNR) / 119 %
+  (SSIMULACRA2) of AVIF's size at equal quality (24 Kodak) -- i.e. BEHIND AVIF (an earlier message wrongly said "ahead").
+  README now says YAIF is a toolbox (RAW + HDR + metadata in one file, strong lossless, `yaif convert`), not a JPEG XL/AVIF
+  replacement (no native support in browsers/phones). Dates: v1 first commit 2026-06-19, v2 first commit 2026-09-12.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
