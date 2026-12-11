@@ -304,7 +304,9 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   failed: the user's git checkout was CRLF and Lisaac fails on CRLF ("Incorrect slot" at line 14) ->
   `.gitattributes` *.li/*.sh eol=lf, *.bat crlf (`352fa97`); user to re-checkout (`git rm -r --cached .;
   git reset --hard`). Lisaac 0.7 republished again 2026-12-11 08:14 GMT: compiles yaif fine here
-  (`/var/tmp/yaif-work/lc10`). In progress: user reports the M/A question was not offered (details asked).
+  (`/var/tmp/yaif-work/lc10`). M/A question was skipped: `$a = if (...) { ... } else { @('-Ask') }` returns a bare
+  string, splatted char by char -> `@(if ...)` (`92337cf`); build.bat now always pauses. **build.bat CONFIRMED on the
+  user's PC** (compile, M/A asked in French, `yaif --version` = beta.20).
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
