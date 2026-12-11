@@ -453,7 +453,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db28cec888051ccbf68f9f352d57ba2a292179863524a0769e54dbb72d152a03"
 dependencies = [
  "bitflags 2.13.2",
- "gufo-common",
+ "gufo-common 1.1.0",
  "half",
  "memmap2",
  "nix",
@@ -463,15 +463,6 @@ dependencies = [
  "thiserror",
  "zerocopy",
  "zvariant",
-]
-
-[[package]]
-name = "glycin-yaif"
-version = "2.0.0"
-dependencies = [
- "cc",
- "glycin-utils",
- "gufo-common",
 ]
 
 [[package]]
@@ -487,7 +478,7 @@ dependencies = [
  "futures-lite",
  "futures-util",
  "glycin-common",
- "gufo-common",
+ "gufo-common 1.1.0",
  "half",
  "libc",
  "libseccomp",
@@ -503,6 +494,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "glycin-yaif"
+version = "2.0.0"
+dependencies = [
+ "cc",
+ "glycin-utils",
+ "gufo-common 2.0.0",
+]
+
+[[package]]
 name = "gufo-common"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -512,6 +512,16 @@ dependencies = [
  "serde",
  "thiserror",
  "zvariant",
+]
+
+[[package]]
+name = "gufo-common"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d583cdde9eb6985dbb6e596d27677e5d353d5eee44763cbf7c7ead3147d337bf"
+dependencies = [
+ "paste",
+ "thiserror",
 ]
 
 [[package]]

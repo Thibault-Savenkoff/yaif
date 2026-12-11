@@ -7,7 +7,7 @@ license = "MIT"
 
 [dependencies]
 glycin-utils = { version = "4.1", default-features = false, features = ["async-io", "loader-utils"] }
-gufo-common = "1.1"
+gufo-common = "2.0"
 
 [build-dependencies]
 cc = "1"
