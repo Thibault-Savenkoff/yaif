@@ -70,10 +70,13 @@ if ($args -contains '-Ask') {   # from install.bat: me only (M) or all users (A)
     $all = $a -eq 'A'
 }
 $i = [array]::IndexOf($args, '-ForUser'); $for = if ($i -ge 0) { $args[$i + 1] }
+# -Built <folder> (from build.bat): its yaif.exe and yaif_wic.dll, compiled from source, replace the release's.
+$i = [array]::IndexOf($args, '-Built'); $built = if ($i -ge 0) { $args[$i + 1] }
 if ($all) {
     $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if (-not $admin) {
         $a = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -AllUsers -ForUser `"$env:USERNAME`""
+        if ($built) { $a += " -Built `"$built`"" }
         try { $c = Start-Process (Get-Process -Id $PID).Path -ArgumentList $a -Verb RunAs -Wait -PassThru }
         catch { Write-Host (T 'Administrator rights were refused: nothing was installed.'); exit 1 }
         exit $c.ExitCode
@@ -99,7 +102,7 @@ $here = $PSScriptRoot
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "yaif-$([guid]::NewGuid())"
 New-Item -ItemType Directory $tmp | Out-Null
 try {
-    if ($here -and (Test-Path "$here\yaif.exe")) {
+    if (-not $built -and $here -and (Test-Path "$here\yaif.exe")) {
         $ver = ((& "$here\yaif.exe" --version) | Select-Object -First 1) -replace '^\S+\s+', ''
         $from = $here
         Write-Host (T 'Installing YAIF %1 from %2' $ver $here)
@@ -119,6 +122,10 @@ try {
         if ((Get-FileHash "$tmp\$zip" -Algorithm SHA256).Hash -ne $want) { throw (T '%1: checksum mismatch, nothing installed' $zip) }
         Expand-Archive "$tmp\$zip" "$tmp\x"
         $from = "$tmp\x\yaif-windows"
+    }
+    if ($built) {
+        Copy-Item "$built\yaif.exe", "$built\yaif_wic.dll" $from -Force
+        $ver = ((& "$from\yaif.exe" --version) | Select-Object -First 1) -replace '^\S+\s+', ''
     }
     # yaif.exe or a DLL in use (a terminal still running yaif, Explorer holding a codec) fails here:
     # Stop = nothing half-copied is reported as done.

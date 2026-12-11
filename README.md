@@ -198,7 +198,7 @@ HEIC/AVIF, WebP and RAW support load their libraries at run time, so `yaif` buil
 `release/pack.sh` builds the archive a release publishes (and what `install.sh --from archive.tar.gz` installs
 from, for testing one without downloading it); `.github/workflows/release.yml` runs it on a `v2.*` tag.
 
-Windows: `win/build.sh` cross-compiles `yaif.c` to `yaif.exe` with MinGW-w64 (same output as on Linux; 4 cores by default, `YAIF_THREADS=n` for more).
+Windows: `build.bat` does what `build.sh` does, on Windows itself, with Lisaac and its gcc (w64devkit) on the PATH: it compiles `yaif.exe` and the Explorer codec, then installs them with `install.ps1`, which takes the other DLLs from the latest release's zip. From Linux, `win/build.sh` cross-compiles `yaif.c` to `yaif.exe` with MinGW-w64 (same output as on Linux; 4 cores by default, `YAIF_THREADS=n` for more).
 `win/dist.sh` packs it with the WIC codec and the zlib and libwebp DLLs into `dist/yaif-<version>-windows-x86_64-setup.exe` (NSIS installer: `yaif` on the PATH, codec registered, uninstaller in Settings > Apps), the same as a `.msi` (for deployment tools), and a `.zip`.
 
 The web version is built with [Emscripten](https://emscripten.org): `docs/build.sh` compiles `yaif.c` and LibRaw to `docs/yaif_enc.wasm`.

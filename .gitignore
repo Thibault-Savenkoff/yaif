@@ -36,3 +36,4 @@ dist/
 plugins/wic/yaif_wic.dll
 win/yaif_rc.o
 win/yaif_version.h
+win/out/
