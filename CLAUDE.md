@@ -326,6 +326,7 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   lossy, tiff, meta, anim, preview all OK. Supersedes "(2) ... user re-confirmed no bigger thumbnail" above (user
   had forgotten the CR3 argument). Luma halos: looked at kodim19 q 50 (2.2 % of source) -- it is lost detail/denoise,
   not rings; no filter planned. Kodak images now in /var/tmp/yaif-work/kodak.
+  **beta.21 PREPARED** (version bump + `release/NOTES-v2.0.0-beta.21.md`); user pushes the tag; then Windows check of a CR3 .yaif in Photo Viewer + thumbnail speed; then v2 -> main on "fusionne".
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
