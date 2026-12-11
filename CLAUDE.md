@@ -279,7 +279,8 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   Also: x265 NEON asm is not PIC on Linux arm64 -> `-DENABLE_ASSEMBLY=OFF` there (build.sh); on x86
   never force it ON (needs nasm; x265 turns it off itself). A system libheif without encoder plugin
   (Ubuntu) now falls back to libyaif-heif (`4501bc1`). **CI green on all 7 jobs (run `48645095599`)**,
-  Windows x265 mingw build included. Next: redo `docs/samples/screenshot.yaif`, then beta.19.
+  Windows x265 mingw build included. Screenshot sample retaken (`b2ae337`, page `?v=21`).
+  **beta.19 PREPARED (`702b2d9`, CI run `48728098585` green, 7 jobs)**: tag to be pushed by the user.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
