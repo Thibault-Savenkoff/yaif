@@ -201,7 +201,7 @@ The output format comes from the extension: `.png`, `.tif`/`.tiff`, `.jpg`/`.jpe
 | Option | Meaning |
 | --- | --- |
 | `-q 1-100` | Quality of the output file. Defaults: JPEG and WebP 90, AVIF 85, HEIC 60 (about 44 dB) |
-| `-m lossy\|lossless` | For WebP, AVIF and HEIC. The default follows the `.yaif`: a lossless file stays lossless. Lossless HEIC is 4:4:4 (x265: the system's, or libyaif-heif's); only without libyaif-heif and with a 4:2:0-only system encoder (kvazaar) is it written lossy at q 90. Not every viewer decodes 4:4:4 HEVC: the Windows Photos app does not (Windows' photo viewer and iPhone Photos do); for such a viewer use `-m lossy` |
+| `-m lossy\|lossless` | For WebP, AVIF and HEIC. The default follows the `.yaif`: a lossless file stays lossless. Lossless HEIC is 4:4:4 (x265: the system's, or libyaif-heif's); only without libyaif-heif and with a 4:2:0-only system encoder (kvazaar) is it written lossy at q 90. Windows Photos opens it, but its gallery shows no thumbnail for 4:4:4 HEVC (iPhone Photos shows both); `-m lossy` if that matters |
 | `-fast` | WebP about 4× faster, files 2–6 % larger |
 | `-hdr` | The HDR rendition, see below |
 
