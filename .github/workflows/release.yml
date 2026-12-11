@@ -51,12 +51,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Read the pinned Lisaac Ω version from README.md
+      - name: Read the pinned Lisaac Ω version from BUILDING.md
         id: lisaac
         run: |
-          v=$(grep -oE '\[Lisaac Ω\]\(https://lisaac\.org\) compiler \([0-9][^)]*\)' README.md |
+          v=$(grep -oE '\[Lisaac Ω\]\(https://lisaac\.org\) compiler \([0-9][^)]*\)' BUILDING.md |
               grep -oE '\([0-9][^)]*\)$' | tr -d '()')
-          [ -n "$v" ] || { echo "::error::could not read the Lisaac version from README.md" >&2; exit 1; }
+          [ -n "$v" ] || { echo "::error::could not read the Lisaac version from BUILDING.md" >&2; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
           # Lisaac republishes under the same number (0.6 was replaced on 2026-09-22): the zip's
           # ETag goes into the cache key too, so a new upload rebuilds the compiler.

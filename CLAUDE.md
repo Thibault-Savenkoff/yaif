@@ -209,7 +209,7 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   with the same compiler (`cd test && lisaac img_probe.li -add_path .. -boost`) or lossy.sh fails on JPEGs; the committed
   docs/yaif_enc.wasm is still a 0.6 build (web converter + `test/replicas.sh` on JPEGs differ) -> rebuild it (docs/build.sh, bump `?v=`)
   before beta.10. lossy.sh 0 fails after rebuilding img_probe; hdr.sh/replicas.sh keep failing HERE only for lack of ~/photos-yaif.
-- **Lisaac is 0.7** (user, 2026-11-12): README/build.sh pin it, CI reads the README. unit.sh 2768/0 with it
+- **Lisaac is 0.7** (user, 2026-11-12): README/build.sh pin it, CI reads BUILDING.md (moved from README 2026-12-11; the README move broke CI once). unit.sh 2768/0 with it
   locally; macOS/arm64 CI jobs untried. Local compiler: `/var/tmp/yaif-work/lc7/lisaac/bin` (the old
   `lisaac/bin` dir was empty). `test/install.sh` needs the sandbox off (`env -i` drops TMPDIR).
 - Model setup (user): default Sonnet 5.5 medium; Opus 5.5 may be consulted as advisor, Haiku 5.5 for sub-agents.
