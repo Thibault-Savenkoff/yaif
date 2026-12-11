@@ -4,7 +4,7 @@ Header
   // differs: type first). Frames: Yaif_codec (levels 0-4, lossless or near-lossless) or Yaif_lossy
   // (level 5, wavelet), or Yaif_raw (level 6, camera sensor frame, RAWH chunk). Alpha, animation by delta
   // rectangles, unknown chunks skipped. MDAT = one source metadata block (EXIF, XMP, ICC...) kept raw,
-  // LIVE = optional Live Photo video. PREV = thumbnail (512 px long side) of the first frame, before
+  // LIVE = optional Live Photo video. PREV = thumbnail (512 px long side; 1536 for a RAW) of the first frame, before
   // the frames, so a viewer can show it at once (yaif preview).
   // Run: lisaac yaif.li -boost && ./yaif encode in.png out.yaif   (without -boost: debug build, ~2x slower)
 
@@ -778,9 +778,9 @@ Public
   )
 
   - raw_preview name:String <-
-  // PREV of a RAW: LibRaw half-size development (8 bits), then the usual 512 px thumbnail.
+  // PREV of a RAW: LibRaw half-size development (8 bits), then a 1536 px preview (+0.4 %).
   ( + w,h:Int
-    Yaif_par.status "Building the 512 px preview (LibRaw, half size)..."
+    Yaif_par.status "Building the 1536 px preview (LibRaw, half size)..."
     (Yaif_rawin.develop name bits 8 half True).if {
       w := width
       h := height
@@ -788,7 +788,7 @@ Public
       height := Yaif_rawin.image_height
       frames.clear
       frames.add_last (Yaif_rawin.image)
-      put_preview 3
+      put_preview 3 side 1536
       frames.clear
       width := w
       height := h
@@ -1120,7 +1120,7 @@ Public
       end_chunk
     }
     Yaif_par.status "Building the 512 px preview..."
-    put_preview np
+    put_preview np side 512
     // Before FDAT: the decoder has the gain map when it writes the frame (Ultra HDR JPEG).
     ((! animated) && {Yaif_heic.gain_width > 0}).if { put_gain_map e level lvl }
     // A still image is coded in place (lossy overwrites it with the reconstruction, unused after).
@@ -1184,18 +1184,19 @@ Public
     end_chunk
   )
 
-  - put_preview np:Int <-
+  - put_preview np:Int side sd:Int <-
   // PREV chunk: [u16 w][u16 h][planes][coded region], only when the long side is > 1024 and the
   // image is over 2 Mpx (below, the image itself decodes in about a second: a 1428x910 screenshot's
-  // 6.5 KB preview was 16 % of its file). Box-filtered to 512 px, wavelet q 75 or less (alpha exact).
-  ( + tw,th,m,sx0,sx1,sy0,sy1,n,start,q:Int
+  // 6.5 KB preview was 16 % of its file). Box-filtered to `sd' px (512; a RAW's is 1536: viewers cannot
+  // develop it, so this is all they show), wavelet q 75 or less (alpha exact).
+  ( + tw,th,m,sx0,sx1,sy0,sy1,n,start,q,bud:Int
     + done:Boolean
     + t,u:C_array Uint8
     + sum:C_array Int
     m := width.max height
-    ((m > 1024) && {width * height > 2000000}).if {
-      tw := ((width * 512) / m).max 1
-      th := ((height * 512) / m).max 1
+    ((m > 1024) && {m > sd} && {width * height > 2000000}).if {
+      tw := ((width * sd) / m).max 1
+      th := ((height * sd) / m).max 1
       t := C_array Uint8.create (tw * th * 4)
       sum := C_array Int.create 4
       0.to (th - 1) do { y:Int
@@ -1224,6 +1225,8 @@ Public
       u := C_array Uint8.create (tw * th * 4)
       start := Yaif_codec.out_count
       q := 75
+      bud := (width * height) / 128
+      (sd > 512).if { bud := (tw * th) / 6 }   // a RAW's preview: 1 byte per 6 pixels, not per 128 of the sensor
       done := False
       {! done}.while_do {
         Yaif_codec.truncate_out start
@@ -1235,7 +1238,7 @@ Public
         Yaif_codec.encode u stride tw region (0, 0, tw, th) planes np level 5 eps q
         end_chunk
         q := (q * 3) / 4
-        done := (Yaif_codec.out_count - start <= (width * height) / 128) || {q < 50}
+        done := (Yaif_codec.out_count - start <= bud) || {q < 50}
       }
     }
   )

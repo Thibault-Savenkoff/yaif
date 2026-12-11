@@ -70,7 +70,7 @@ rectangle: lossy frames stay consistent with the decoder.
 | Type | Content |
 |---|---|
 | `ANIM` | `u32` frame count, `u16` delay in ms, `u16` loop count (0 = forever). Decoders must check they got that many frames. |
-| `PREV` | Thumbnail: `u16 w`, `u16 h`, `u8` planes (3/4), coded region. Long side 512 px, written only for images over 2 Mpx whose long side exceeds 1024. Lets viewers show something at once. |
+| `PREV` | Thumbnail: `u16 w`, `u16 h`, `u8` planes (3/4), coded region. Long side 512 px (1536 px for a RAW: viewers cannot develop it, so this is what they show; about +0.4 % on a 25 Mpx file), written only for images over 2 Mpx whose long side exceeds 1024. Lets viewers show something at once. |
 | `GMAP` | HDR gain map (ISO 21496-1, as in iPhone HEIC and Ultra HDR JPEG): `u16 w`, `u16 h`, `u8` planes (3), `u16 n`, `n` bytes of ISO 21496-1 metadata, coded region. Stills only. |
 | `MDAT` | One metadata block: `u32 kind`, payload as in the source file. Kinds: PNG chunk types (`eXIf`, `iCCP`, `iTXt`, `tEXt`…) or JPEG segments (`APP0`-`APPF`, `COM `) with their payload (e.g. `APP1` = `"Exif\0\0"` + TIFF, `APP2` = `"ICC_PROFILE\0"` + index + count + profile). HEIC metadata is stored as `APP1`/`APP2`. EXIF orientation is kept as written: **pixels are stored as the camera wrote them**, viewers apply the orientation. |
 | `LIVE` | The Live Photo video file (`.mov`) as it is (option `-live`). |

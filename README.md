@@ -74,7 +74,7 @@ yaif decode photo.yaif photo.avif -hdr       # HDR (PQ, 10 bits): for editors an
 yaif decode photo.yaif photo.tif -hdr        # HDR as 16-bit float TIFF (linear), for editors
 yaif decode IMG_1401.yaif IMG_1401.dng       # RAW back to DNG, or developed to .png .tif .jpg
 yaif convert IMG_1152.HEIC IMG_1152.jpg      # any source to any output in one step, no .yaif left behind
-yaif preview photo.yaif thumb.png            # the embedded 512 px thumbnail, instantly
+yaif preview photo.yaif thumb.png            # the embedded thumbnail (512 px; 1536 for a RAW), instantly
 yaif info photo.yaif                         # the chunks of the file
 ```
 

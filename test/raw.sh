@@ -68,10 +68,10 @@ import sys, numpy as np, tifffile; from PIL import Image
 d = open(sys.argv[1], 'rb').read().split(b'\n', 3); w, h = map(int, d[1].split())
 a = np.frombuffer(d[3], '>u2').reshape(h, w, 3).astype(int); t = tifffile.imread(sys.argv[2]).astype(int)
 p = np.asarray(Image.open(sys.argv[3])).astype(int)
-sys.exit(int(a.shape != t.shape or (a != t).any() or np.abs(p - (t * 255 + 32767) // 65535).max() > 1 or max(Image.open(sys.argv[4]).size) != 512))" \
+sys.exit(int(a.shape != t.shape or (a != t).any() or np.abs(p - (t * 255 + 32767) // 65535).max() > 1 or max(Image.open(sys.argv[4]).size) != 1536))" \
   "$T/ref.ppm" "$T/d.tif" "$T/d.png" "$T/p.png" \
   && (for x in d.tif d.png; do [ "$(exiv2 -g Exif.Photo.DateTimeOriginal -Pv "$T/$x")" = "$(exiv2 -g Exif.Photo.DateTimeOriginal -Pv "$f")" ] || exit 1; done) \
-  && echo "OK   $(basename "$f") developed .tif/.png = LibRaw on the source, EXIF kept, 512 px PREV" \
+  && echo "OK   $(basename "$f") developed .tif/.png = LibRaw on the source, EXIF kept, 1536 px PREV" \
   || { echo "FAIL $(basename "$f") development"; fail=1; }
 # darktable look: same image as test/develop.c with look 1.
 ./yaif decode "$T/r.yaif" "$T/k.tif" -look darktable > /dev/null && "$T/develop" "$f" "$T/refk.ppm" 1 && uv run -q --with numpy --with tifffile python -c "

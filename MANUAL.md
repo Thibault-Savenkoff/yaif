@@ -147,7 +147,8 @@ representative, and the trials stay short whatever the image size.
 - **Thumbnail (`PREV`):** only for images over 2 Mpx whose long side exceeds 1024 px; smaller images decode
   in about a second anyway (a 1428 × 910 screenshot's preview was 16 % of its file). The thumbnail is 512 px,
   box-filtered, wavelet q 75. Its budget is 1 byte per 128 pixels of the image (16 KB for 1080p); over it,
-  the quality drops to 56 (text-heavy screenshots), never lower.
+  the quality drops to 56 (text-heavy screenshots), never lower. A RAW's thumbnail is 1536 px (budget 1 byte per 6 pixels,
+  about +0.4 %): viewers cannot develop a RAW, so it is the image they show, instead of a blurry 512 px one.
 - **Metadata of the first source:** EXIF (GPS included), XMP, ICC profile, PNG text chunks and other
   ancillary chunks, JPEG APP and COM segments, byte for byte. Pixel-structure chunks (tRNS, APNG frames)
   are not metadata and are not copied.
@@ -185,7 +186,7 @@ animation. Options: `-m`, `-l`, `-q`, `-e`, `-d ms` (frame delay), `-live file.m
 
 The encoder always writes, without being asked:
 
-- a **512 px thumbnail** (`PREV`) for images over 2 Mpx, so a viewer shows something at once;
+- a **512 px thumbnail** (`PREV`; 1536 px for a RAW) for images over 2 Mpx, so a viewer shows something at once;
 - the **metadata of the first source**: EXIF with GPS, XMP, the ICC colour profile, PNG text chunks;
 - the **HDR gain map** of an iPhone photo, when there is one.
 

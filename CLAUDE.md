@@ -319,6 +319,13 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   nothing, q 90 shows no halo; a decoder filter can be added later like the chroma one (flag bit), format not blocked.
   (2) RAW .yaif shows the 512 px PREV in viewers: user re-confirmed "no bigger thumbnail" (tried 1536 px, reverted);
   a real in-viewer develop = ~10 s of sensor decode + own demosaic/WB/look, rejected; `yaif decode x.yaif x.jpg` develops with LibRaw.
+- **RAW preview now 1536 px (2026-12-11, user: "bonne idée", NOT in a release yet -> beta.21)**: a CR3 carries camera JPEGs
+  (323 KB + 2.2 MB), viewers showed our 512 px PREV. `put_preview np side sd`: RAW = 1536 px, budget 1 byte per 6 px
+  (+93 KB = +0.4 % on a 27 MB CR3, PREV 118 KB); other images stay 512. No format change (u16 w/h). RAW thumbnails decode
+  ~1 s instead of 0.2 s. test/raw.sh expects 1536; wasm rebuilt, page `?v=22`; unit, libyaif, js, replicas, raw,
+  lossy, tiff, meta, anim, preview all OK. Supersedes "(2) ... user re-confirmed no bigger thumbnail" above (user
+  had forgotten the CR3 argument). Luma halos: looked at kodim19 q 50 (2.2 % of source) -- it is lost detail/denoise,
+  not rings; no filter planned. Kodak images now in /var/tmp/yaif-work/kodak.
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
