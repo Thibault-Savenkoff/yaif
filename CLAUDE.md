@@ -313,6 +313,7 @@ To fix, worst first (full text in the session transcript, 2026-10-17):
   libyaif-heif slow). **Fedora VM (16 cores) `curl | bash` in French CONFIRMED (2026-12-11)**: it was slow because
   raw.githubusercontent served the cached old install.sh (2 jobs; ~5 min cache); after the rerun lossless HEIC = 4:4:4
   and Nautilus thumbnails OK. Linux archive has no samples (only the Windows zip).
+  **Mac uninstall CONFIRMED (user, 2026-12-11)**: all planned hardware tests are done; v2 -> main waits only for "fusionne".
 - Trap: a background `until s=...; case ... esac; do` loop exits at once (case status 0) -- use `while :; do ...; [ ... ] && break; done`.
 
 ### To do (details in the entries below)
